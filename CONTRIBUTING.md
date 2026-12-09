@@ -1,0 +1,40 @@
+# Contributing to pididdle
+
+Thanks for your interest. This document covers the local setup and the expectations for a change.
+
+## Setup
+
+- Node.js 20 or newer.
+- `npm install`
+
+## Checks
+
+Run all three before opening a pull request; CI runs the same:
+
+```sh
+npm run typecheck
+npm run lint
+npm test
+```
+
+`npm pack --dry-run` should succeed and list only the files under `files` in `package.json`.
+
+## Making a change
+
+- Keep the scope of a pull request to one change.
+- Add or update tests under `__tests__/` for any behavior you change. Tests get a throwaway `HOME`; never touch the real Pi agent directory.
+- Add a line under `## [Unreleased]` in `CHANGELOG.md` for user-visible changes.
+- Keep the UX minimal: anything the model sees on every turn costs context, so new tool descriptions and status text need a reason to exist.
+- Do not commit `node_modules/`, `dist/`, or `package-lock.json` changes unrelated to your change.
+
+## Branch names
+
+Name branches `<type>/<short-description>` in kebab-case: `feat/status-flag`, `fix/empty-session-crash`, `docs/install-guide`, `chore/ci-node-version`, `refactor/command-registry`, `test/home-isolation`. The description names the change, not the issue number.
+
+## Commit messages
+
+Write the subject in the past tense and keep the commit to the subject line only — no body. For example: `Added /pididdle status flag`, `Fixed crash on empty session`. One commit per change; a pull request is squashed into one commit whose message is the pull request title, so name the pull request the same way.
+
+## Reporting issues
+
+Include the Pi version (`pi --version`), the pididdle version (`pididdle --version`), your OS, and the smallest steps that reproduce the problem.
