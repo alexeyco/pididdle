@@ -30,7 +30,7 @@ Pi loads the checkout as is, so `/reload` picks up every change. `pi list` shows
 ## Develop
 
 - `npm install`
-- `npm run typecheck` · `npm run lint` · `npm test`
+- `npm run check` — typecheck, lint, test
 
 Details live in [docs](docs/spec/README.md): the behavior specification, every exact value, the keymap, and the design with the Pi mechanics verified live. Workflow in [CONTRIBUTING.md](CONTRIBUTING.md), changes in [CHANGELOG.md](CHANGELOG.md).
 

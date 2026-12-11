@@ -9,12 +9,10 @@ Thanks for your interest. This document covers the local setup and the expectati
 
 ## Checks
 
-Run all three before opening a pull request; CI runs the same:
+Run `npm run check` before opening a pull request; CI runs the same typecheck, lint, and test as three steps:
 
 ```sh
-npm run typecheck
-npm run lint
-npm test
+npm run check
 ```
 
 `npm pack --dry-run` should succeed and list only the files under `files` in `package.json`. Load the package in a real Pi session (`pi install .`, then `/reload`) before opening a pull request: the tests render rows with a stand-in theme, and only Pi shows the real one.
