@@ -1,34 +1,30 @@
 # pididdle
 
-A harness on top of the [Pi coding agent](https://github.com/earendil-works/pi) with a minimal UX.
+A Pi package with a minimal UX: compact tool rows, an `ask` tool, a context footer, and ten accent themes. It changes how tool calls look, not how they run.
 
-## Status
-
-Early scaffold. The package loads into Pi as an extension and registers one command; the harness itself is still being built.
+![Tool rows, an edit diff, and an ask question in pididdle-orange-dark](docs/demo.svg)
 
 ## Install
 
 ```sh
-npm install -g pididdle
+pi install /path/to/pididdle
 ```
 
-Pi picks the package up automatically through the `pi.extensions` field in `package.json`.
+Then `/reload`. Requires Pi 1.8 or newer.
 
-## Use
+## What it does
 
-```
-/pididdle
-```
-
-Reports that the extension is loaded. More commands will appear here as the harness grows.
+- **Tool rows.** One row per call, no background fill. The call line names what the command does (`npm test` → `Run tests`); the status line gives the duration and the size of the result. Output stays hidden until the row is expanded; an edit shows its diff up front.
+- **`ask` tool.** Questions as a list to pick from, one at a time. `↑`/`↓` move, `enter` answers, `←` goes back, `space` marks several, `esc` cancels; *Other* opens a text input.
+- **Footer.** `model · thinking level` on the left, `context ━━━━━  19%` on the right.
+- **Themes.** `pididdle-orange`, `-red`, `-green`, `-blue`, `-yellow`, each as a light theme and a `-dark` one. Pick one in `/settings`, or a pair like `pididdle-orange/pididdle-orange-dark` to follow the terminal.
 
 ## Develop
 
-- Node.js 20 or newer
 - `npm install`
 - `npm run typecheck` · `npm run lint` · `npm test`
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow and [CHANGELOG.md](CHANGELOG.md) for changes.
+Details live in [docs](docs/spec/README.md): the behavior specification, every exact value, the keymap, and the design with the Pi mechanics verified live. Workflow in [CONTRIBUTING.md](CONTRIBUTING.md), changes in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

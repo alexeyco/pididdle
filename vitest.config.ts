@@ -13,7 +13,6 @@ export default defineConfig({
     environment: "node",
     env: {
       HOME: testHome,
-      PIDIDDLE_CONFIG_DIR: "",
     },
     include: ["__tests__/**/*.test.ts"],
     coverage: {
