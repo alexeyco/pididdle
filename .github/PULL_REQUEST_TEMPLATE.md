@@ -6,9 +6,7 @@ Describe the change and its motivation.
 
 Mark each check only if it passed. If a check fails, leave it unchecked and report the result.
 
-- [ ] `npm run typecheck`
-- [ ] `npm run lint`
-- [ ] `npm test`
+- [ ] `npm run check` — typecheck, lint, test
 - [ ] `npm pack --dry-run` lists only the files under `files` in `package.json`
 - [ ] Loaded in a real Pi session (`pi install .`, then `/reload`) and the changed behavior seen on screen
 

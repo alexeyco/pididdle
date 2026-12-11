@@ -24,6 +24,7 @@
     "lib/*.ts"
   ],
   "scripts": {
+    "check": "npm run typecheck && npm run lint && npm test",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --deny-warnings",
     "test": "vitest run",

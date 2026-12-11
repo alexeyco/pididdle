@@ -16,12 +16,17 @@ pididdle is a Pi coding agent package: a minimal UX on top of Pi. It changes how
 
 ## Commands
 
+- `npm run check` — typecheck, lint, and test, what CI runs. One command, one exit status.
 - `npm run typecheck` — `tsc --noEmit`
 - `npm run lint` — oxlint, warnings fail
 - `npm test` — Vitest, single run
 - `npm run test:watch`
 
-Run typecheck, lint and test before handing work back. Tests run with a throwaway `HOME` (`vitest.config.ts`); never write to the real `~/.pi` in a test.
+Run `npm run check` after every change and before handing work back; its green run is the evidence that the change works. Tests run with a throwaway `HOME` (`vitest.config.ts`); never write to the real `~/.pi` in a test.
+
+## Live check
+
+Tests render with stand-in themes and never see Pi's real render order. Five bugs this package shipped with were caught only in a real Pi session, never by a test. After a change to an extension, load it in one: open a tab with a real terminal (`rex run -- pi --no-session`, or `pi -e extensions/<file>.ts` to load one file), drive it with `rex send` and `rex send-key`, and read the screen with `rex capture`. Wait on the pane (`rex wait <block> --for 30s`) rather than sleeping, and on a narrow pane too (`com.superlogical.terminal.resize` to 80 columns): long status lines and the footer only show their wrapping there. `docs/design.md` lists the mechanics that were established this way and must not regress.
 
 ## Conventions
 
