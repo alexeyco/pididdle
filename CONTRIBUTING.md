@@ -17,13 +17,15 @@ npm run lint
 npm test
 ```
 
-`npm pack --dry-run` should succeed and list only the files under `files` in `package.json`.
+`npm pack --dry-run` should succeed and list only the files under `files` in `package.json`. Load the package in a real Pi session (`pi install .`, then `/reload`) before opening a pull request: the tests render rows with a stand-in theme, and only Pi shows the real one.
+
+In the pull request's Verification section, mark each check only if it passed. If a check fails, leave it unchecked and report the result.
 
 ## Making a change
 
 - Keep the scope of a pull request to one change.
 - Add or update tests under `__tests__/` for any behavior you change. Tests get a throwaway `HOME`; never touch the real Pi agent directory.
-- Add a line under `## [Unreleased]` in `CHANGELOG.md` for user-visible changes.
+- Add a line under `## [Unreleased]` in `CHANGELOG.md` for user-visible changes, and update the matching scenario in `docs/spec/`. If a scenario and the implementation disagree, the implementation is wrong; change the scenario only when the behavior is meant to change.
 - Keep the UX minimal: anything the model sees on every turn costs context, so new tool descriptions and status text need a reason to exist.
 - Do not commit `node_modules/`, `dist/`, or `package-lock.json` changes unrelated to your change.
 
@@ -37,4 +39,4 @@ Write the subject in the past tense and keep the commit to the subject line only
 
 ## Reporting issues
 
-Include the Pi version (`pi --version`), the pididdle version (`pididdle --version`), your OS, and the smallest steps that reproduce the problem.
+Use a template: a bug report for a problem, a feature request for an improvement. A bug report names the Pi version (`pi --version`), the pididdle version (`pididdle --version`), the terminal, and the OS, with the smallest steps that reproduce the problem.

@@ -1,7 +1,7 @@
 {
   "name": "pididdle",
   "version": "0.0.1",
-  "description": "A harness on top of the Pi coding agent with a minimal UX",
+  "description": "A harness on top of the Pi coding agent with a minimal UX: compact tool rows, an ask tool, a context footer, and accent themes",
   "type": "module",
   "license": "MIT",
   "author": "Alexey Popov",
@@ -11,20 +11,18 @@
   "bin": {
     "pididdle": "cli.js"
   },
-  "main": "./index.ts",
-  "types": "./index.ts",
-  "exports": {
-    ".": "./index.ts",
-    "./types": "./types.ts"
-  },
   "files": [
     "cli.js",
-    "index.ts",
-    "command.ts",
-    "types.ts",
+    "themes/*.json",
     "README.md",
     "CHANGELOG.md",
-    "LICENSE"
+    "LICENSE",
+    "docs/spec/*.md",
+    "docs/*.md",
+    "docs/*.svg",
+    "docs/spec/*.md",
+    "extensions/*.ts",
+    "lib/*.ts"
   ],
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -41,15 +39,20 @@
     "pi",
     "coding-agent",
     "harness",
-    "tui"
+    "tui",
+    "theme"
   ],
   "pi": {
     "extensions": [
-      "./index.ts"
+      "./extensions/*.ts"
+    ],
+    "themes": [
+      "./themes/*.json"
     ]
   },
   "peerDependencies": {
-    "@earendil-works/pi-coding-agent": "^1.0.0"
+    "@earendil-works/pi-coding-agent": "^1.8.0",
+    "@earendil-works/pi-tui": "*"
   },
   "devDependencies": {
     "@earendil-works/pi-coding-agent": "1.8.0",

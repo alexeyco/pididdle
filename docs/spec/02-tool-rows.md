@@ -1,0 +1,210 @@
+# Tool rows
+
+## Purpose
+
+Show every tool call as one compact row with no background fill: what was asked on one line, what came back on the next. See [constraints](../constraints.md), [glossary](../glossary.md), and [command summaries](03-command-summaries.md).
+
+## Requirements
+
+### Every tool gets a row
+
+The tool rows extension SHALL draw a row for every tool call, whichever extension or server registered the tool.
+
+#### Built-in tools
+
+- **WHEN** `read`, `write`, `edit`, `bash`, `grep`, `find`, or `ls` is called
+- **THEN** the row draws its own body
+
+#### Tools from other extensions and servers
+
+- **WHEN** any other tool is called, such as `ask` or an MCP tool
+- **THEN** the row is drawn around it
+- **AND** once expanded, the body is what the tool's author renders
+- **AND** when the author renders nothing, the expanded row shows the result text
+
+#### Not yet registered
+
+- **WHEN** a session is resumed with a tool call whose tool has not registered yet
+- **THEN** the row is still drawn, from the tool name and the stored result
+
+### No background
+
+The row SHALL render with no background color of its own.
+
+#### No box
+
+- **WHEN** a row is drawn, whatever its state
+- **THEN** Pi draws no colored box around it: no pending, success, or error background
+
+### The call line
+
+The row SHALL start with the status dot, the tool name, and a one-line detail of what was asked.
+
+#### Layout
+
+- **WHEN** the call line is drawn
+- **THEN** it reads ` ⦁ <tool> <detail>`: one space, the dot on column 1, the tool name in `toolTitle`, then the detail in `toolOutput`
+- **AND** the dot, the rail, and the foot connector all sit on column 1
+
+#### File tools
+
+- **WHEN** `read`, `write`, or `edit` is called
+- **THEN** the detail is the `path` argument
+
+#### Search tools
+
+- **WHEN** `grep` is called
+- **THEN** the detail is `/<pattern>/ in <path>`, or the path alone without a pattern
+- **WHEN** `find` is called
+- **THEN** the detail is `<pattern> in <path>`, or the path alone without a pattern
+
+#### Shell
+
+- **WHEN** `bash` is called
+- **THEN** the detail is the [command summary](03-command-summaries.md)
+
+#### Other tools
+
+- **WHEN** any other tool is called
+- **THEN** the detail is omitted
+
+### The status dot
+
+The dot SHALL show the state of the call.
+
+#### Not started
+
+- **WHEN** the call has not started executing
+- **THEN** the dot is `⦁` in `dim`
+
+#### Running
+
+- **WHEN** the tool is executing
+- **THEN** the dot pulses through `borderMuted`, `dim`, and `muted` in a cosine wave over the frame period
+- **AND** the row redraws every tick while the tool runs
+
+#### Done and failed
+
+- **WHEN** the call finished successfully
+- **THEN** the dot is `⦁` in `success`
+- **WHEN** the call finished with an error
+- **THEN** the dot is `⦁` in `error`
+
+### The status line
+
+The row SHALL end with one status line, body or no body.
+
+#### Connector
+
+- **WHEN** the status line is drawn
+- **THEN** it starts with ` └ ` in `borderMuted`
+
+#### Running
+
+- **WHEN** the tool is executing
+- **THEN** the status reads `Running` in `dim`
+- **WHEN** the call has not started
+- **THEN** it reads `Pending`
+
+#### Done
+
+- **WHEN** the call finished successfully
+- **THEN** the status reads `Done in <duration>` in `dim`
+- **AND** when the result has a size, ` (<n> line|lines)` follows
+- **AND** for `edit`, ` (+<added> -<removed>)` follows instead, with the added count in `toolDiffAdded` and the removed count in `toolDiffRemoved`
+
+#### Failed
+
+- **WHEN** the call finished with an error and its output is not shown
+- **THEN** the status reads `Failed in <duration> · <first line of output>`, the reason in `error`
+- **WHEN** the output is shown
+- **THEN** the reason is omitted and the status reads `Failed in <duration>`
+
+#### No duration
+
+- **WHEN** Pi reports no duration for the call
+- **THEN** ` in <duration>` is omitted
+
+### The body is hidden until expanded
+
+The row SHALL show no output until it is expanded, so a finished call takes two lines.
+
+#### Collapsed
+
+- **WHEN** a call other than `edit` has finished and the row is collapsed
+- **THEN** the row is the call line and the status line, nothing between
+
+#### Expanded
+
+- **WHEN** the row is expanded with Pi's expand key
+- **THEN** every line of the result text is shown between the call line and the status line, each behind a ` │ ` rail in `borderMuted`
+
+#### Result size
+
+- **WHEN** the result text was truncated by the tool
+- **THEN** the line count is the tool's count of output lines, not the count of lines shown
+
+### An edit shows its diff
+
+The row SHALL show an edit's diff up front, because the diff is the result.
+
+#### Collapsed
+
+- **WHEN** `edit` finished successfully and the row is collapsed
+- **THEN** each change is shown with one unchanged line above and below it
+- **AND** added lines read `+<n> <text>` on a background tinted from `toolDiffAdded`, in `toolDiffAdded`
+- **AND** removed lines read `-<n> <text>` on a background tinted from `toolDiffRemoved`, in `toolDiffRemoved`
+- **AND** unchanged lines read ` <n> <text>` in `toolDiffContext`, with no background
+
+#### Expanded
+
+- **WHEN** the row is expanded
+- **THEN** every line of the diff is shown, with the context the tool produced
+
+#### Tint
+
+- **WHEN** a diff line's background is drawn
+- **THEN** it is the line's diff color mixed into the page by the tint amount, into black on a dark theme and into white on a light one
+- **AND** the tint fills the row to the right edge, so a change reads as one block
+
+#### Failed edit
+
+- **WHEN** `edit` finished with an error
+- **THEN** no diff is shown and the row follows the failed-call rules
+
+### Re-rendering keeps one body
+
+The row SHALL replace its content when Pi re-renders it.
+
+#### Partial then final
+
+- **WHEN** Pi renders the row while the tool runs and again with the final result
+- **THEN** the final render replaces the running status, and the row never shows two bodies
+
+#### Pi's wrapper
+
+- **WHEN** Pi hands back the component it wrapped around the previous render
+- **THEN** the row ignores it and keeps its own container, so a new body replaces the old one
+
+### Collapsing and expanding
+
+The row SHALL follow Pi's expand key and mouse click.
+
+#### Expand key
+
+- **WHEN** Pi's expand key is pressed on the row, or the row is clicked
+- **THEN** the row expands or collapses with the full result or diff shown and hidden
+
+### Other tools keep their author's view
+
+A row around another extension's tool SHALL show the author's rendering once expanded.
+
+#### Collapsed
+
+- **WHEN** the tool of another extension finishes and the row is collapsed
+- **THEN** the row shows the call line and the status line, with the author's renderers not called
+
+#### Expanded
+
+- **WHEN** the row is expanded
+- **THEN** the author's result renderer draws the body, with its own padding, under the row's call line

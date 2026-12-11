@@ -2,11 +2,7 @@
 
 import { readFileSync } from "node:fs";
 
+// pididdle has no commands of its own: Pi loads it as a package. This exists for `pididdle --version`.
 const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8"));
 
-if (process.argv.includes("--version") || process.argv.includes("-v")) {
-  console.log(pkg.version);
-} else {
-  console.log(`${pkg.name} ${pkg.version} — ${pkg.description}`);
-  console.log("This command is a placeholder; pididdle runs as a Pi extension.");
-}
+console.log(process.argv.includes("--version") || process.argv.includes("-v") ? pkg.version : `${pkg.name} ${pkg.version}`);
