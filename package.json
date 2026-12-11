@@ -1,6 +1,6 @@
 {
   "name": "pididdle",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A harness on top of the Pi coding agent with a minimal UX: compact tool rows, an ask tool, a context footer, and accent themes",
   "type": "module",
   "license": "MIT",
@@ -47,7 +47,8 @@
     ],
     "themes": [
       "./themes/*.json"
-    ]
+    ],
+    "image": "https://raw.githubusercontent.com/alexeyco/pididdle/master/docs/demo.svg"
   },
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": "^1.8.0",
