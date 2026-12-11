@@ -7,10 +7,18 @@ A Pi package with a minimal UX: compact tool rows, an `ask` tool, a context foot
 ## Install
 
 ```sh
+pi install npm:pididdle
+```
+
+Then `/reload`, or restart Pi. Requires Pi 1.8 or newer.
+
+To run a checkout instead, for development:
+
+```sh
 pi install /path/to/pididdle
 ```
 
-Then `/reload`. Requires Pi 1.8 or newer.
+Pi loads the checkout as is, so `/reload` picks up every change. `pi list` shows which one is installed; `pi remove <source>` removes it.
 
 ## What it does
 
