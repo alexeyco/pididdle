@@ -37,6 +37,13 @@ Name branches `<type>/<short-description>` in kebab-case: `feat/status-flag`, `f
 
 Write the subject in the past tense and keep the commit to the subject line only — no body. For example: `Added /pididdle status flag`, `Fixed crash on empty session`. One commit per change; a pull request is squashed into one commit whose message is the pull request title, so name the pull request the same way.
 
+## Releases
+
+- Bump `version` in `package.json` and `package-lock.json`, and give the changelog entry a version and a date under a fresh empty `## [Unreleased]`.
+- After the pull request is merged, tag the merge commit `v<version>`. The tag must match the manifest: the release workflow stops when it does not.
+- Pushing the tag runs `.github/workflows/release.yml`: the same checks as CI, then `npm publish` with provenance. Nothing is published from any other trigger.
+- `NPM_TOKEN` is a granular access token allowed to publish this package, kept in the repository's actions secrets.
+
 ## Reporting issues
 
 Use a template: a bug report for a problem, a feature request for an improvement. A bug report names the Pi version (`pi --version`), the pididdle version (`pididdle --version`), the terminal, and the OS, with the smallest steps that reproduce the problem.

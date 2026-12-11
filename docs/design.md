@@ -66,3 +66,10 @@ Ten files, each the full palette with the accent group replaced. The light and t
 - **Themes** are validated by Pi's own `validateThemeJson`, loaded from the installed package's `dist/` because the package's `exports` does not expose it; a test, never runtime code. Each theme is also checked for the accent roles reading `accent`.
 - **The footer** is rendered with a real theme and stripped, and asserts the exact line at two widths.
 - **Live checks.** A change to any extension is loaded in a real Pi TUI before it is handed back: the tests render with stand-ins, and only Pi shows the real theme, the real `lastComponent`, and the real render order.
+
+## Packaging and release
+
+- **The tarball is `files` in `package.json`:** `cli.js`, `extensions/*.ts`, `lib/*.ts`, `themes/*.json`, the docs, `README.md`, `CHANGELOG.md`, and `LICENSE`. Pi loads the TypeScript sources directly; there is no build step.
+- **Install is a local path until the package is published**, then `pi install npm:pididdle`. Either way `/reload` picks it up.
+- **Release is a tag.** `.github/workflows/release.yml` runs on a pushed `v*` tag: the CI checks, a guard that the tag equals `v` plus the manifest's `version`, then `npm publish` with `NPM_TOKEN` and provenance. Nothing is published from any other trigger, and the workflow never picks a version: the manifest on the tagged commit is the version.
+- **The changelog is the package's changelog.** Pi shows the entries of a package's `CHANGELOG.md` newer than the last seen version on the next launch after an update, so version headings must match the manifest.

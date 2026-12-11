@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-11
+
 ### Added
 
 - Compact rows without a background fill for every tool through `pi.registerToolRenderer`: a status dot and a one-line summary of the call, the output hidden until expanded, and a status line with the duration and the size of the result. An edit shows its diff up front, with added and removed lines on a tint of their color.
