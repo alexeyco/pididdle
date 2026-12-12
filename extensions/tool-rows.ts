@@ -19,9 +19,11 @@ type Args = Record<string, unknown>;
 type Result = Parameters<NonNullable<AnyTool["renderResult"]>>[0];
 type Options = Parameters<NonNullable<AnyTool["renderResult"]>>[1];
 /** Per-row bookkeeping, kept in the state object Pi shares between the call and result renders. */
-type Row = { timer: ReturnType<typeof setInterval> | undefined; body: Container | undefined };
+type Row = { timer: ReturnType<typeof setInterval> | undefined; body: Container | undefined; authorBody: Component | undefined };
 type RenderContext = Omit<HostContext, "state"> & { state: Row };
 
+/** Tools whose rendering the row owns: the spec gives them the row's body, not their author's view. */
+const BUILT_INS = new Set(["read", "write", "edit", "bash", "grep", "find", "ls"]);
 /** Unchanged lines kept around each change in a collapsed edit diff. */
 const PREVIEW_CONTEXT = 1;
 /** Frames in one pulse of the running dot, and the pulse's period. */
@@ -65,8 +67,9 @@ function fileDetail(name: string, args: Args): string | undefined {
 
 // The body, when the row shows one, above the status line.
 function result_(name: string, result: Result, options: Options, theme: Theme, ctx: RenderContext, author?: ToolRenderers): Container {
-	// Pi wraps what a renderer returns and hands that wrapper back as `lastComponent`; the row keeps its
-	// own container so a re-render replaces the content instead of adding a second body.
+	// Pi hands back exactly what a renderer returned as `lastComponent` on the next render; the row
+	// keeps its own container in `state.body` so a re-render replaces the content instead of adding
+	// a second body. The container must never reach an author as `lastComponent` (see below).
 	const container = ctx.state.body ?? new Container();
 	ctx.state.body = container;
 	container.clear();
@@ -74,10 +77,17 @@ function result_(name: string, result: Result, options: Options, theme: Theme, c
 	const lines = options.isPartial ? [] : bodyLines(name, result, output, options.expanded, ctx);
 	if (lines.length > 0) container.addChild(body(name, lines, theme, ctx));
 	// Another extension's tool shows what its author wrote once the row is expanded. The author's
-	// component draws its own padding, so the row adds none around it.
-	if (author?.renderResult && options.expanded && !options.isPartial) {
-		const view = author.renderResult(result, options, theme, ctx as never);
-		if (view) container.addChild(view);
+	// component draws its own padding, so the row adds none around it. A built-in keeps the row's
+	// own body: the author there is Pi's own renderer, and the spec gives the row the body.
+	if (author?.renderResult && !BUILT_INS.has(name) && options.expanded && !options.isPartial) {
+		// Authors reuse what they returned last time (`lastComponent`, like the shell renderer's
+		// "clear and refill"). That must never be the row's own container: the author would return
+		// it, the row would add it to itself, and the next render would recurse until the stack
+		// overflowed. The author keeps its own slot, so its reuse works as intended.
+		const authorCtx = { ...ctx, lastComponent: ctx.state.authorBody };
+		const view = author.renderResult(result, options, theme, authorCtx);
+		ctx.state.authorBody = view ?? undefined;
+		if (view && view !== container) container.addChild(view);
 	}
 	const hasBody = lines.length > 0 || Boolean(author?.renderResult && options.expanded);
 	container.addChild(foot(name, result, output, hasBody, theme, ctx, options.isPartial));

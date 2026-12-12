@@ -150,6 +150,53 @@ describe("tool rows", () => {
 		expect(render(expanded)).toEqual(["[borderMuted] │ [/borderMuted]Q1 → A", "[borderMuted] └ [/borderMuted][dim]Done[/dim][dim] (1 line)[/dim]"]);
 	});
 
+	it("draws a built-in's expanded body itself: Pi's own renderers stay unused", () => {
+		// The spec gives built-ins the row's own body; their "author" is Pi's shell renderer, whose
+		// output would duplicate the body (and whose `lastComponent` reuse crashed 0.1.2).
+		const authorResult = vi.fn(() => ({ render: () => ["author's view"], invalidate() {} }));
+		const authorExt = (pi: any) => pi.registerToolRenderer((_n: string, _next: () => any) => ({ renderCall: () => ({ render: () => [] }), renderResult: authorResult }));
+		const { renderResult } = resolve([toolRows, authorExt], "bash");
+		const r = { content: [{ type: "text", text: "a\nb" }], details: {} };
+		const expanded = renderResult(r, { expanded: true, isPartial: false }, T, ctx());
+		expect(authorResult).not.toHaveBeenCalled();
+		expect(render(expanded)).toEqual([
+			"[borderMuted] │ [/borderMuted]a",
+			"[borderMuted] │ [/borderMuted]b",
+			"[borderMuted] └ [/borderMuted][dim]Done[/dim][dim] (2 lines)[/dim]",
+		]);
+	});
+
+	it("hands an author its own previous component back, never the row's container", () => {
+		// Pi passes a renderer's previous return back as `lastComponent`, and the built-in shell
+		// renderers clear and refill theirs. If the row's own container reached the author, it came
+		// back and the row added it to itself — the next render recursed until the stack overflowed
+		// (the 0.1.2 crash on expanding any row).
+		const seen: any[] = [];
+		const author = {
+			renderCall: () => ({ render: () => [] }),
+			renderResult: (_r: any, _o: any, _t: any, c: any) => {
+				seen.push(c.lastComponent);
+				const component: any = c.lastComponent ?? { children: [], render() { return this.children.flatMap((ch: any) => ch.render()); }, invalidate() {} };
+				component.children.splice(0, component.children.length, { render: () => ["author's view"] });
+				return component;
+			},
+		};
+		const authorExt = (pi: any) => pi.registerToolRenderer((_name: string, _next: () => any) => author);
+		const { renderResult } = resolve([toolRows, authorExt], "ask");
+		const r = { content: [{ type: "text", text: "a\nb" }], details: {} };
+		const first = renderResult(r, { expanded: true, isPartial: false }, T, ctx()) as any;
+		const second = renderResult(r, { expanded: true, isPartial: false }, T, ctx({ lastComponent: first })) as any;
+		expect(seen[0]).toBeUndefined();
+		expect(seen[1]).not.toBe(first);
+		expect(second.children.includes(second)).toBe(false);
+		expect(render(second)).toEqual([
+			"[borderMuted] │ [/borderMuted]a",
+			"[borderMuted] │ [/borderMuted]b",
+			"author's view",
+			"[borderMuted] └ [/borderMuted][dim]Done[/dim][dim] (2 lines)[/dim]",
+		]);
+	});
+
 	it("replaces the partial body once the final result arrives, whatever Pi hands back as the last component", () => {
 		// Pi renders a running tool with `isPartial: true`, wraps the component it gets, and passes that
 		// wrapper back as `lastComponent` on the next render. The final render must win.
