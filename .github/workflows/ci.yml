@@ -26,4 +26,8 @@ jobs:
       - name: Lint
         run: npm run lint
       - run: npm test
+      - name: Markdown formatting
+        run: npm run format:check
+      - name: Specification format
+        run: npm run spec:check
       - run: npm pack --dry-run

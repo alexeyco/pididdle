@@ -3,22 +3,44 @@
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+and this project adheres to
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.1.4] - 2026-12-13
+
+### Added
+
+- An architecture document under `docs/architecture/` and five decision records
+  under `docs/adr/`.
+
+### Changed
+
+- Brought the seven repository artifacts to the `artifacts` skill format.
+- Moved the exact values of `docs/constraints.md` into each specification's
+  Global Constraints.
+- Dated the release headings of this changelog.
+
+### Removed
+
+- `docs/design.md` and `docs/constraints.md`.
 
 ## [0.1.3] - 2026-12-12
 
 ### Fixed
 
-- Expanding a tool row crashed Pi with a stack overflow when the tool's own renderer reused the component Pi hands back as `lastComponent`, as the built-in shell renderers do: the row's container came back and the row added it to itself. The author now reuses its own component instead.
-- An expanded row of a built-in tool no longer repeats Pi's own rendering next to the row's body.
+- Expanding a tool row crashed Pi with a stack overflow when the tool's own
+  renderer reused the component Pi hands back as `lastComponent`, as the
+  built-in shell renderers do: the row's container came back and the row added
+  it to itself. The author now reuses its own component instead.
+- An expanded row of a built-in tool no longer repeats Pi's own rendering next
+  to the row's body.
 
 ## [0.1.2] - 2026-12-12
 
 ### Changed
 
-- The `ask` tool shows the question alone: the key hints (`back`, `cancel`) are gone from the question line.
+- The `ask` tool shows the question alone: the key hints (`back`, `cancel`) are
+  gone from the question line.
 
 ## [0.1.1] - 2026-12-11
 
@@ -30,10 +52,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Compact rows without a background fill for every tool through `pi.registerToolRenderer`: a status dot and a one-line summary of the call, the output hidden until expanded, and a status line with the duration and the size of the result. An edit shows its diff up front, with added and removed lines on a tint of their color.
-- The `ask` tool for questions with options, answered in the TUI. Left goes back to the previous question with its answers kept.
+- Compact rows without a background fill for every tool through
+  `pi.registerToolRenderer`: a status dot and a one-line summary of the call,
+  the output hidden until expanded, and a status line with the duration and the
+  size of the result. An edit shows its diff up front, with added and removed
+  lines on a tint of their color.
+- The `ask` tool for questions with options, answered in the TUI. Left goes back
+  to the previous question with its answers kept.
 - A context footer with the model, the thinking level, and a context usage bar.
-- Ten themes: `pididdle-orange`, `-red`, `-green`, `-blue`, and `-yellow`, each as a light and a `-dark` variant.
+- Ten themes: `pididdle-orange`, `-red`, `-green`, `-blue`, and `-yellow`, each
+  as a light and a `-dark` variant.
 
 ### Removed
 

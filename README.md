@@ -58,9 +58,9 @@ which one is installed; `pi remove <source>` removes it.
 ## Development
 
 - `npm install`
-- `npm run check` — typecheck, lint, test
+- `npm run check` — typecheck, lint, test, Markdown formatting
 
-Details live in [docs](docs/spec/README.md): the behavior specification, every
+Details live in [docs](docs/spec/index.md): the behavior specification, every
 exact value, the keymap, and the design with the Pi mechanics verified live.
 Workflow in [CONTRIBUTING.md](CONTRIBUTING.md), changes in
 [CHANGELOG.md](CHANGELOG.md).
