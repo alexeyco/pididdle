@@ -1,28 +1,81 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="748" height="528" viewBox="0 0 748 528" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="15">
-<rect width="100%" height="100%" fill="#1e1e1e"/>
-<rect x="14.00" y="14" width="720.00" height="20" fill="rgb(43,35,32)"/>
-<rect x="14.00" y="34" width="720.00" height="20" fill="rgb(43,35,32)"/>
-<rect x="41.00" y="174" width="693.00" height="20" fill="rgb(13,3,4)"/>
-<rect x="41.00" y="194" width="693.00" height="20" fill="rgb(2,8,4)"/>
-<text x="14" y="28.5" textLength="720.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve"><tspan font-weight="400" fill="rgb(168,179,179)"> Create notes.txt with one, two, three; replace two with 2; cat it. Then ask    </tspan></text>
-<text x="14" y="48.5" textLength="720.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve"><tspan font-weight="400" fill="rgb(168,179,179)"> where to deploy.                                                               </tspan></text>
-<text x="14" y="88.5" textLength="720.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve"><tspan font-weight="400" fill="#cccccc"> </tspan><tspan font-weight="400" fill="rgb(104,183,141)">⦁</tspan><tspan font-weight="400" fill="#cccccc"> </tspan><tspan font-weight="400" fill="rgb(108,99,96)">write</tspan><tspan font-weight="400" fill="#cccccc"> </tspan><tspan font-weight="400" fill="rgb(108,99,96)">/tmp/notes.txt</tspan><tspan font-weight="400" fill="#cccccc">                                                         </tspan></text>
-<text x="14" y="108.5" textLength="720.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve"><tspan font-weight="400" fill="rgb(108,99,96)"> └ </tspan><tspan font-weight="400" fill="rgb(108,99,96)">Done in 0.005s</tspan><tspan font-weight="400" fill="rgb(108,99,96)"> (1 line)</tspan><tspan font-weight="400" fill="#cccccc">                                                      </tspan></text>
-<text x="14" y="148.5" textLength="720.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve"><tspan font-weight="400" fill="#cccccc"> </tspan><tspan font-weight="400" fill="rgb(104,183,141)">⦁</tspan><tspan font-weight="400" fill="#cccccc"> </tspan><tspan font-weight="400" fill="rgb(108,99,96)">edit</tspan><tspan font-weight="400" fill="#cccccc"> </tspan><tspan font-weight="400" fill="rgb(108,99,96)">/tmp/notes.txt</tspan><tspan font-weight="400" fill="#cccccc">                                                          </tspan></text>
-<text x="14" y="168.5" textLength="720.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve"><tspan font-weight="400" fill="rgb(108,99,96)"> │ </tspan><tspan font-weight="400" fill="rgb(108,99,96)">  1 one</tspan><tspan font-weight="400" fill="#cccccc">                                                                      </tspan></text>
-<text x="14" y="188.5" textLength="720.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve"><tspan font-weight="400" fill="rgb(108,99,96)"> │ </tspan><tspan font-weight="400" fill="rgb(234,127,129)">-2 two                                                                       </tspan></text>
-<text x="14" y="208.5" textLength="720.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve"><tspan font-weight="400" fill="rgb(108,99,96)"> │ </tspan><tspan font-weight="400" fill="rgb(104,183,141)">+2 2                                                                         </tspan></text>
-<text x="14" y="228.5" textLength="720.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve"><tspan font-weight="400" fill="rgb(108,99,96)"> │ </tspan><tspan font-weight="400" fill="rgb(108,99,96)">  3 three</tspan><tspan font-weight="400" fill="#cccccc">                                                                    </tspan></text>
-<text x="14" y="248.5" textLength="720.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve"><tspan font-weight="400" fill="rgb(108,99,96)"> └ </tspan><tspan font-weight="400" fill="rgb(108,99,96)">Done in 0.005s</tspan><tspan font-weight="400" fill="rgb(108,99,96)"> (</tspan><tspan font-weight="400" fill="rgb(104,183,141)">+1</tspan><tspan font-weight="400" fill="rgb(108,99,96)"> </tspan><tspan font-weight="400" fill="rgb(234,127,129)">-1</tspan><tspan font-weight="400" fill="rgb(108,99,96)">)</tspan><tspan font-weight="400" fill="#cccccc">                                                       </tspan></text>
-<text x="14" y="288.5" textLength="720.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve"><tspan font-weight="400" fill="#cccccc"> </tspan><tspan font-weight="400" fill="rgb(104,183,141)">⦁</tspan><tspan font-weight="400" fill="#cccccc"> </tspan><tspan font-weight="400" fill="rgb(108,99,96)">bash</tspan><tspan font-weight="400" fill="#cccccc"> </tspan><tspan font-weight="400" fill="rgb(108,99,96)">Run cat</tspan><tspan font-weight="400" fill="#cccccc">                                                                 </tspan></text>
-<text x="14" y="308.5" textLength="720.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve"><tspan font-weight="400" fill="rgb(108,99,96)"> └ </tspan><tspan font-weight="400" fill="rgb(108,99,96)">Done in 0.012s</tspan><tspan font-weight="400" fill="rgb(108,99,96)"> (3 lines)</tspan><tspan font-weight="400" fill="#cccccc">                                                     </tspan></text>
-<text x="14" y="348.5" textLength="720.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve"><tspan font-weight="400" fill="#cccccc"> </tspan><tspan font-weight="400" fill="rgb(104,183,141)">⦁</tspan><tspan font-weight="400" fill="#cccccc"> </tspan><tspan font-weight="400" fill="rgb(108,99,96)">ask</tspan><tspan font-weight="400" fill="#cccccc">                                                                          </tspan></text>
-<text x="14" y="368.5" textLength="720.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve"><tspan font-weight="400" fill="rgb(108,99,96)"> └ </tspan><tspan font-weight="400" fill="rgb(108,99,96)">Done in 18.750s</tspan><tspan font-weight="400" fill="rgb(108,99,96)"> (1 line)</tspan><tspan font-weight="400" fill="#cccccc">                                                     </tspan></text>
-<text x="14" y="388.5" textLength="306.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve"><tspan font-weight="400" fill="rgb(168,179,179)">Deploy now?</tspan><tspan font-weight="400" fill="rgb(108,99,96)">   escape/ctrl+c cancel</tspan></text>
-<text x="14" y="428.5" textLength="81.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve"><tspan font-weight="400" fill="rgb(108,99,96)">  Staging</tspan></text>
-<text x="14" y="448.5" textLength="108.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve"><tspan font-weight="400" fill="rgb(217,119,87)">❯ </tspan><tspan font-weight="400" fill="rgb(168,179,179)">Production</tspan></text>
-<rect x="14.00" y="434" width="9.00" height="20" fill="#1e1e1e"/>
-<text x="18.50" y="448.5" text-anchor="middle" fill="#d97757">❯</text>
-<text x="14" y="468.5" textLength="63.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve"><tspan font-weight="400" fill="rgb(108,99,96)">  Other</tspan></text>
-<text x="14" y="508.5" textLength="720.00" lengthAdjust="spacingAndGlyphs" xml:space="preserve"><tspan font-weight="400" fill="rgb(108,99,96)">  glm-5.3 · high</tspan><tspan font-weight="400" fill="#cccccc">                                 </tspan><tspan font-weight="400" fill="rgb(108,99,96)">context </tspan><tspan font-weight="400" fill="rgb(217,119,87)">━</tspan><tspan font-weight="400" fill="rgb(108,99,96)">━━━━━━━━━━━━━━━</tspan><tspan font-weight="400" fill="rgb(108,99,96)">   1%  </tspan></text>
+<svg xmlns="http://www.w3.org/2000/svg" width="740" height="480" viewBox="0 0 740 480">
+  <defs>
+    <clipPath id="window-clip">
+      <rect x="0.5" y="0.5" width="739" height="479" rx="10"/>
+    </clipPath>
+    <style>
+      .mono {
+        font-family: ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
+        font-size: 14.5px;
+      }
+      .title {
+        font-family: ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
+        font-size: 12.5px;
+      }
+      .footer {
+        font-family: ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
+        font-size: 13.5px;
+      }
+    </style>
+  </defs>
+
+  <!-- Window background -->
+  <g clip-path="url(#window-clip)">
+    <rect x="0" y="0" width="740" height="480" fill="#0d1014"/>
+
+    <!-- macOS title bar -->
+    <rect x="0" y="0" width="740" height="35" fill="#1c2128"/>
+    <circle cx="22" cy="18" r="5" fill="#ff5f57"/>
+    <circle cx="38" cy="18" r="5" fill="#febc2e"/>
+    <circle cx="54" cy="18" r="5" fill="#28c840"/>
+    <text x="370" y="22.5" text-anchor="middle" fill="#8b949e" class="title">pi -zsh</text>
+
+    <!-- User message -->
+    <rect x="0" y="54" width="740" height="36" fill="#2b221e"/>
+    <text x="38" y="77" fill="#e2e8e8" class="mono">Bump request timeout to 10s, run tests, then ask where to deploy.</text>
+
+    <!-- Tool row 1: edit with inline diff -->
+    <circle cx="33" cy="119" r="3.4" fill="#72c498"/>
+    <text x="46" y="124" class="mono"><tspan font-weight="600" fill="#cbc1bc">edit</tspan><tspan fill="#9e9591"> src/client.ts</tspan></text>
+
+    <!-- Rail & foot connector -->
+    <path d="M 33 132 V 231 H 41" fill="none" stroke="#4e4846" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Diff lines -->
+    <text x="52" y="148" fill="#8e8682" class="mono" xml:space="preserve"> 14 const retries = 3;</text>
+
+    <path d="M 49 154 H 713 Q 716 154 716 157 V 176 H 46 V 157 Q 46 154 49 154 Z" fill="#261416"/>
+    <text x="52" y="169.5" fill="#ef898b" class="mono" xml:space="preserve">-15 const timeoutMs = 5_000;</text>
+
+    <path d="M 46 176 H 716 V 195 Q 716 198 713 198 H 49 Q 46 198 46 195 Z" fill="#12241c"/>
+    <text x="52" y="191.5" fill="#72c498" class="mono" xml:space="preserve">+15 const timeoutMs = 10_000;</text>
+
+    <text x="52" y="214" fill="#8e8682" class="mono" xml:space="preserve"> 16 const agent = new Agent({ timeoutMs, retries });</text>
+
+    <text x="46" y="236" class="mono"><tspan fill="#827a77">Done in 0.042s (</tspan><tspan fill="#72c498">+1</tspan><tspan fill="#827a77"> </tspan><tspan fill="#ef898b">-1</tspan><tspan fill="#827a77">)</tspan></text>
+
+    <!-- Tool row 2: bash with summarized command -->
+    <circle cx="33" cy="269" r="3.4" fill="#72c498"/>
+    <text x="46" y="274" class="mono"><tspan font-weight="600" fill="#cbc1bc">bash</tspan><tspan fill="#9e9591"> Run tests</tspan></text>
+    <path d="M 33 281 V 292 H 41" fill="none" stroke="#4e4846" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="46" y="297" fill="#827a77" class="mono">Done in 1.240s (18 lines)</text>
+
+    <!-- Ask prompt -->
+    <text x="28" y="340" fill="#e2e8e8" font-weight="500" class="mono">Deploy now?</text>
+
+    <text x="46" y="370" fill="#9e9591" class="mono">Staging</text>
+    <path d="M 31 384 L 37 389.5 L 31 395" fill="none" stroke="#df7e5e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="46" y="394" fill="#e2e8e8" class="mono">Production</text>
+    <text x="46" y="418" fill="#9e9591" class="mono">Other</text>
+
+    <!-- Footer -->
+    <text x="28" y="456" fill="#827a77" class="footer">glm-5.3 · high</text>
+    <text x="536" y="456" text-anchor="end" fill="#827a77" class="footer">context</text>
+    <rect x="546" y="450.5" width="128" height="2.5" rx="1.25" fill="#4e4846"/>
+    <rect x="546" y="450.5" width="24" height="2.5" rx="1.25" fill="#df7e5e"/>
+    <text x="712" y="456" text-anchor="end" fill="#827a77" class="footer">19%</text>
+  </g>
+
+  <!-- Crisp outer border -->
+  <rect x="0.5" y="0.5" width="739" height="479" rx="10" fill="none" stroke="#30363d" stroke-width="1"/>
 </svg>
