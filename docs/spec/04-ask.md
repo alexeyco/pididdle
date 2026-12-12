@@ -28,17 +28,9 @@ The tool SHALL show one question at a time in the chat area, with no box and no 
 #### Layout
 
 - **WHEN** a question is shown
-- **THEN** the question is on the first line in `text`, with the key hints in `dim` on the same line
+- **THEN** the question is alone on the first line in `text`
 - **AND** the options follow, one per line, the cursor line starting with `❯ ` in `customMessageLabel` and the others with two spaces
 - **AND** the current option is in `text` and the others in `muted`
-
-#### Hints
-
-- **WHEN** the first question is shown
-- **THEN** the hint reads the cancel keys, `cancel`
-- **WHEN** a later question is shown
-- **THEN** the hint reads the left key, `back`, then the cancel keys, `cancel`
-- **AND** the key names come from the user's keybindings, not from fixed strings
 
 #### Other
 

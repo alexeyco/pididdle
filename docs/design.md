@@ -28,7 +28,6 @@ Established by live testing on Pi 1.8.0. Do not regress them.
 - **`Text` pads every line to the width and wraps by visible width.** A stand-in theme whose color markers are plain text makes `Text` count the markers and wrap. Anything that measures width (the footer, the diff tint) is tested with a real `Theme` built from a theme file.
 - **Pi's `renderDiff` needs the live TUI theme.** It reads the global `theme` proxy and throws `Theme not initialized` outside the TUI. The row colors diff lines itself from `details.diff`, which already carries line numbers and four lines of context.
 - **`Input.cursor` is private.** Whether the text cursor is at the start cannot be read, so `←` cannot both move the cursor and leave the input. `←` goes back only in the list; `Esc` leaves the input.
-- **Pi's `keyHint` reads the global theme.** Inside `ctx.ui.custom` the component receives a theme of its own, so the hint is painted with `keybindings.getKeys(id)` and that theme.
 - **Package themes do not hot-reload.** Pi watches only `<agent-dir>/themes/<active name>.json`. A change to a theme in `themes/` shows after `/reload`.
 
 ## Tool rows
@@ -48,7 +47,7 @@ Established by live testing on Pi 1.8.0. Do not regress them.
 
 - **One tool.** `pi.registerTool` with a TypeBox schema: `questions[{ question, options?, multi? }]`, at least one. Outside the TUI it returns a fixed sentence.
 - **The list.** `ctx.ui.custom` builds a component over `Input` and `theme`. State is per call: `picked` (a `Set` per question), `typed` (the text per question), `visited` (the cursor per question), `current`, `index`, `editing`. `show(i)` saves the cursor, switches the question, and restores the cursor there. `back()` is `show(current - 1)`, inert on the first question.
-- **Rendering.** Lines are cached until `invalidate()`: the question and hints, a blank line, the window of 9 options centered on the cursor with `…` above and below where options are hidden, and a blank line that keeps the list off the line below. `Other` is replaced by the `Input` rendering while it is edited.
+- **Rendering.** Lines are cached until `invalidate()`: the question, a blank line, the window of 9 options centered on the cursor with `…` above and below where options are hidden, and a blank line that keeps the list off the line below. `Other` is replaced by the `Input` rendering while it is edited.
 - **Input routing.** While editing, every key goes to the `Input`. In the list, the keybindings are matched in one chain: left goes back, up and down move, space marks under `multi`, confirm picks or opens the input, cancel ends the call with `undefined`.
 - **Result.** `questions.map((q, i) => \`${q.question} → ${answer}\`)` joined by newlines; the answer is the typed text, or the marked options in list order joined by `, `.
 

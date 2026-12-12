@@ -60,7 +60,6 @@ Left out before the executable: `NAME=value` assignments, and the words `sudo`, 
 - Answers: one line per question, `<question> → <answer>`, joined by newlines; no answer reads `(no answer)`; several picks are joined by `, ` in list order.
 - Cancelling returns `The user cancelled the questions.`
 - Outside the TUI the tool returns `Not in interactive mode: ask in plain text.`
-- Key hints come from the user's keybindings; the left key is `tui.editor.cursorLeft`, the rest are Pi's select keys.
 
 ## Footer
 
