@@ -9,7 +9,7 @@
 
 import { Type } from "typebox";
 import type { ExtensionAPI, ExtensionToolContext } from "@earendil-works/pi-coding-agent";
-import { Input, type Keybinding, truncateToWidth } from "@earendil-works/pi-tui";
+import { Input, truncateToWidth } from "@earendil-works/pi-tui";
 
 type Question = { question: string; options?: string[]; multi?: boolean };
 
@@ -98,10 +98,7 @@ async function ask(ctx: ExtensionToolContext, questions: Question[]): Promise<st
 				if (cached) return cached;
 				const q = questions[current]!;
 				const list = choices[current]!;
-				// Painted with the theme this component gets; Pi's own `keyHint` reads the global one.
-				const hint = (key: Keybinding, text: string) => theme.fg("dim", keybindings.getKeys(key).join("/")) + theme.fg("muted", ` ${text}`);
-				const back = current > 0 ? `${hint("tui.editor.cursorLeft", "back")}   ` : "";
-				const lines = [theme.fg("text", q.question) + theme.fg("dim", `   ${back}${hint("tui.select.cancel", "cancel")}`), ""];
+				const lines = [theme.fg("text", q.question), ""];
 				// A window of WINDOW options around the cursor; pi clips a taller component at the bottom.
 				const first = Math.max(0, Math.min(index - Math.floor(WINDOW / 2), list.length - WINDOW));
 				if (first > 0) lines.push(theme.fg("dim", "  …"));

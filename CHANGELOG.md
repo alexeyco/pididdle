@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-12
+
+### Changed
+
+- The `ask` tool shows the question alone: the key hints (`back`, `cancel`) are gone from the question line.
+
 ## [0.1.1] - 2026-12-11
 
 ### Added
