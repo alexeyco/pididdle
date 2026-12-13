@@ -29,7 +29,8 @@ sequenceDiagram
 
 The call line is one `Text`: the dot, the tool's bold title, and a detail in
 `toolOutput` — the path, the pattern, or `summarizeShell`'s description. The
-status line is one `Text`: `└` and the status in `dim`.
+status line is one `Text`: `└` and the status text in `dim`, italic, with the
+edit counts in their diff colors.
 
 ## The Agent Asks the User
 
@@ -59,16 +60,19 @@ sequenceDiagram
 
 Outside the TUI the tool returns a fixed sentence.
 
-## A Session Draws the Footer
+## A Session Starts the Footer and Sets the Thinking Label
 
 ```mermaid
 sequenceDiagram
   autonumber
   participant pi as Pi
   participant footer
+  participant rows as tool rows
   pi ->> footer: session_start
   footer ->> pi: ctx.ui.setFooter
   footer ->> pi: pi.on for each event in RENDER_ON, footerData.onBranchChange
+  pi ->> rows: session_start
+  rows ->> pi: ctx.ui.setHiddenThinkingLabel(" ⦁ thinking...")
   loop every render
     footer ->> pi: ctx.model.id, ctx.thinkingLevel, ctx.getContextUsage().percent
     footer -->> pi: model, level, and the context bar at barWidth

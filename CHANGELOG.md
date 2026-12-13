@@ -8,6 +8,14 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Changed
+
+- The status line of a tool row no longer starts with `Done`: it reads the
+  duration and the size, `└ 0.008s (1 line)`, in italic with the connector
+  upright; `failed`, `running`, and `pending` are lowercase and italic too.
+- A hidden thinking block reads as an upright `⦁ thinking...` line with the word
+  in bold, in place of Pi's italic `Thinking...` label.
+
 ## [0.1.5] - 2026-12-13
 
 ### Changed

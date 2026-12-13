@@ -28,6 +28,11 @@ and is marked "do not regress". A newer Pi can change any of them.
   itself.
 - **`Input.cursor` is private** — hard; whether the cursor is at the start
   cannot be read, so `←` goes back only in the list and `Esc` leaves the input.
+- **Pi paints the hidden thinking label italic, as one label for every block** —
+  hard; `ctx.ui.setHiddenThinkingLabel` is the only way to change it, its chalk
+  reopens the italic after an italic-off code but not after a reset, and a label
+  switched by events restyles every hidden block at once. The label opens with
+  `ESC[0m`, paints itself in `thinkingText`, and stays static.
 - **A resize requests a render, not an invalidate** — hard; pi-tui's resize
   handler calls `requestRender()` only, so a component that caches its lines
   must key the cache on the width, as the ask list does.
