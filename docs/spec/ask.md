@@ -44,7 +44,9 @@ key legend.
 #### Layout
 
 - **WHEN** a question is shown
-- **THEN** the question is alone on the first line in `text`
+- **THEN** a horizontal rule in `borderMuted` spans the full width above and
+  below the question and its options
+- **AND** the question follows the top rule in `text`, wrapped to the width
 - **AND** the options follow, one per line, the cursor line starting with `❯ `
   in `customMessageLabel` and the others with two spaces
 - **AND** the current option is in `text` and the others in `muted`
@@ -63,7 +65,14 @@ key legend.
 #### No options
 
 - **WHEN** a question has no `options`
-- **THEN** `Other` is the only option, and choosing it opens the text input
+- **THEN** the text input opens below the question right away, focused and at
+  the full width, holding any text typed for this question before
+- **AND** the cancel key in the input cancels the whole call
+
+#### Resize
+
+- **WHEN** the terminal is resized while a question is shown
+- **THEN** the question re-wraps to the new width, with no key pressed
 
 ### Moving and picking
 
@@ -110,7 +119,7 @@ The user SHALL be able to type an answer instead of picking one.
 
 #### Leave the input
 
-- **WHEN** the cancel key is pressed in the input
+- **WHEN** the cancel key is pressed in the input of a question with options
 - **THEN** the input closes, the text is kept, and the cursor is back on `Other`
 
 #### Cursor keys

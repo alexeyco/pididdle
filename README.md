@@ -4,7 +4,9 @@ A Pi package with a minimal UX for people who spend long sessions in its chat:
 compact tool rows, an `ask` tool, a context footer, and ten accent themes. It
 changes how tool calls look, not how they run.
 
-![Tool rows, an edit diff, and an ask in pididdle-orange-dark](docs/demo.svg)
+<p align="center">
+  <img src="docs/demo.svg" alt="Tool rows, an edit diff, and an ask in pididdle-orange-dark" />
+</p>
 
 ## Why
 

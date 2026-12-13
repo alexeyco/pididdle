@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [0.1.5] - 2026-12-13
+
+### Changed
+
+- The question is separated from the chat by a horizontal line above and below,
+  like the input line, and wraps to the terminal width, re-wrapping when the
+  terminal is resized, instead of running past it.
+- A question without options opens the text input right away instead of listing
+  a single `Other`.
+
 ## [0.1.4] - 2026-12-13
 
 ### Added

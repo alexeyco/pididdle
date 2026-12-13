@@ -9,7 +9,7 @@
 
 import { Type } from "typebox";
 import type { ExtensionAPI, ExtensionToolContext } from "@earendil-works/pi-coding-agent";
-import { Input, truncateToWidth } from "@earendil-works/pi-tui";
+import { Input, truncateToWidth, wrapTextWithAnsi } from "@earendil-works/pi-tui";
 
 type Question = { question: string; options?: string[]; multi?: boolean };
 
@@ -51,14 +51,20 @@ async function ask(ctx: ExtensionToolContext, questions: Question[]): Promise<st
 		let index = 0;
 		let editing = false;
 		let cached: string[] | undefined;
+		let cachedWidth: number;
 
-		const input = new Input({ placeholder: "Type your answer" });
+		const input = new Input({ placeholder: "Type your answer", prompt: theme.fg("dim", "❯ ") });
 		input.onSubmit = (value) => {
 			typed[current] = value;
 			editing = false;
 			advance();
 		};
 		input.onEscape = () => {
+			// A question without options has no list to fall back to; esc cancels the call.
+			if (choices[current]!.length === 1) {
+				done(undefined);
+				return;
+			}
 			editing = false;
 			invalidate();
 			tui.requestRender();
@@ -68,12 +74,20 @@ async function ask(ctx: ExtensionToolContext, questions: Question[]): Promise<st
 			cached = undefined;
 			input.invalidate();
 		};
+		// A question without options skips the list and answers in the input right away.
+		const enterEditing = () => {
+			editing = true;
+			input.setValue(typed[current] ?? "");
+			input.focused = true;
+		};
 		// Where the cursor was left on each question, so going back returns to that spot.
 		const visited = questions.map(() => 0);
 		const show = (i: number) => {
 			visited[current] = index;
 			current = i;
 			index = visited[i] ?? 0;
+			if (choices[i]!.length === 1) enterEditing();
+			else editing = false;
 			invalidate();
 			tui.requestRender();
 		};
@@ -86,6 +100,7 @@ async function ask(ctx: ExtensionToolContext, questions: Question[]): Promise<st
 			editing = false;
 			show(current - 1);
 		};
+		if (choices[0]!.length === 1) enterEditing();
 
 		return {
 			get focused() {
@@ -95,10 +110,20 @@ async function ask(ctx: ExtensionToolContext, questions: Question[]): Promise<st
 				if (editing) input.focused = value;
 			},
 			render(width: number) {
-				if (cached) return cached;
+				if (cached && cachedWidth === width) return cached;
+				// Re-render on resize: pi only requests a render, it does not invalidate.
 				const q = questions[current]!;
 				const list = choices[current]!;
-				const lines = [theme.fg("text", q.question), ""];
+				// Horizontal lines above and below, like the input line's borders.
+				const rule = theme.fg("borderMuted", "─".repeat(width));
+				const lines = [rule, ...wrapTextWithAnsi(theme.fg("text", q.question), width), ""];
+				if (list.length === 1) {
+					// No options: the input takes the list's place, at the full width.
+					lines.push(...input.render(width));
+					lines.push(rule);
+					cachedWidth = width;
+					return (cached = lines);
+				}
 				// A window of WINDOW options around the cursor; pi clips a taller component at the bottom.
 				const first = Math.max(0, Math.min(index - Math.floor(WINDOW / 2), list.length - WINDOW));
 				if (first > 0) lines.push(theme.fg("dim", "  …"));
@@ -114,7 +139,8 @@ async function ask(ctx: ExtensionToolContext, questions: Question[]): Promise<st
 					lines.push(truncateToWidth(cursor + mark + theme.fg(color, choice), width));
 				});
 				if (first + WINDOW < list.length) lines.push(theme.fg("dim", "  …"));
-				lines.push(""); // keeps the list off the line below
+				lines.push(rule);
+				cachedWidth = width;
 				return (cached = lines);
 			},
 			handleInput(data: string) {

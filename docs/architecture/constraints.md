@@ -2,8 +2,8 @@
 
 ## Technical Constraints
 
-Every Pi mechanic below was established by live testing on Pi 1.8.0 and is
-marked "do not regress". A newer Pi can change any of them.
+Every Pi mechanic below was established by live testing on Pi 1.8.0 and 1.10.0
+and is marked "do not regress". A newer Pi can change any of them.
 
 - **A `pi` manifest with any resource field disables directory discovery** —
   hard; Pi reads the conventional `extensions/` and `themes/` directories only
@@ -28,6 +28,9 @@ marked "do not regress". A newer Pi can change any of them.
   itself.
 - **`Input.cursor` is private** — hard; whether the cursor is at the start
   cannot be read, so `←` goes back only in the list and `Esc` leaves the input.
+- **A resize requests a render, not an invalidate** — hard; pi-tui's resize
+  handler calls `requestRender()` only, so a component that caches its lines
+  must key the cache on the width, as the ask list does.
 - **Package themes do not hot-reload** — hard; Pi watches only the active theme
   in the agent directory, so a changed theme file shows after `/reload`.
 - **Node >= 20, TypeScript ~7.0, ESM** — hard; `engines` in `package.json`,
