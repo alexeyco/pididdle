@@ -12,7 +12,7 @@ If a scenario and the implementation disagree, the implementation is wrong.
 - [Package](package.md) — loading, resource discovery, Pi version, what pididdle
   never touches.
 - [Tool rows](tool-rows.md) — the call line, the status line, the body, every
-  tool.
+  tool, the hidden thinking label.
 - [Command summaries](command-summaries.md) — what the call line says about a
   shell command.
 - [Ask](ask.md) — questions, options, moving, answering, going back, the result
@@ -27,7 +27,7 @@ If a scenario and the implementation disagree, the implementation is wrong.
 - Silent mode.
 - Grouping of tool calls.
 - Claude or Codex row styles.
-- A restyled thinking or working indicator.
+- A restyled working indicator.
 - Syntax highlighting in diffs.
 - Intra-line word diffs.
 - Mouse support.

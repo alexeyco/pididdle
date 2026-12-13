@@ -22,6 +22,7 @@ const T = {
 	fg: (role: string, text: string) => `[${role}]${text}[/${role}]`,
 	bg: (role: string, text: string) => `[bg:${role}]${text}[/bg:${role}]`,
 	bold: (text: string) => `**${text}**`,
+	italic: (text: string) => `_${text}_`,
 } as unknown as Theme;
 /** The orange theme, resolved: for code that measures visible width, which the named-color theme above would fool. */
 const realTheme = (): Theme => {
@@ -42,6 +43,17 @@ describe("extensions register what Pi needs", () => {
 		const pi = { registerTool: vi.fn() };
 		ask(pi as any);
 		expect(pi.registerTool).toHaveBeenCalledWith(expect.objectContaining({ name: "ask", execute: expect.any(Function) }));
+	});
+
+	it("tool rows label a hidden thinking block like a row on every session start", () => {
+		// Pi resets the label when a session ends, so each new session must set it again.
+		const handlers: Record<string, Function> = {};
+		toolRows({ registerToolRenderer: vi.fn(), on: (name: string, h: Function) => (handlers[name] = h) } as any);
+		expect(Object.keys(handlers)).toEqual(["session_start"]);
+		const setHiddenThinkingLabel = vi.fn();
+		handlers.session_start!({}, { ui: { setHiddenThinkingLabel, theme: T } });
+		// Pi paints the label italic as one run; the label resets that and paints itself in the theme's `thinkingText`.
+		expect(setHiddenThinkingLabel).toHaveBeenCalledWith("\x1b[0m[thinkingText] ⦁ [/thinkingText][thinkingText]\x1b[1mthinking...[/thinkingText]");
 	});
 
 	it("footer sets the footer once the session starts", () => {
@@ -70,7 +82,7 @@ describe("extensions register what Pi needs", () => {
 	});
 
 	it("tool rows wrap every tool: built-ins with the row's own body, the rest around their author's renderers", () => {
-		const pi = { registerToolRenderer: vi.fn() };
+		const pi = { registerToolRenderer: vi.fn(), on: vi.fn() };
 		toolRows(pi as any);
 		const resolver = pi.registerToolRenderer.mock.calls[0]![0] as Resolver;
 		const row = { renderShell: "self", renderCall: expect.any(Function), renderResult: expect.any(Function) };
@@ -103,12 +115,12 @@ describe("extensions register what Pi needs", () => {
 describe("tool rows", () => {
 	const { renderCall, renderResult } = resolve([toolRows], "bash");
 
-	it("formats the duration the way Pi's own rows do: seconds to the millisecond, then minutes, then hours", () => {
-		const result = { content: [{ type: "text", text: "ok" }], details: {} };
+	it("shows the duration alone for a success: seconds to the millisecond, then minutes, then hours", () => {
+		const result = { content: [], details: {} };
 		const status = (ms: number) => render(renderResult(result, { expanded: false, isPartial: false }, T, ctx({ durationMs: ms })))[0];
-		expect(status(1234)).toMatch(/Done in 1\.234s/);
-		expect(status(61_000)).toMatch(/Done in 1m 1s/);
-		expect(status(3_661_000)).toMatch(/Done in 1h 1m 1s/);
+		expect(status(1234)).toBe("[borderMuted] └ [/borderMuted]_[dim]1.234s[/dim]_");
+		expect(status(61_000)).toBe("[borderMuted] └ [/borderMuted]_[dim]1m 1s[/dim]_");
+		expect(status(3_661_000)).toBe("[borderMuted] └ [/borderMuted]_[dim]1h 1m 1s[/dim]_");
 	});
 
 	it("keeps one unchanged line around each change in a collapsed edit diff", () => {
@@ -116,7 +128,7 @@ describe("tool rows", () => {
 		const diff = " 1 a\n 2 b\n 3 c\n-4 d\n+4 e\n 5 f\n 6 g\n 7 h";
 		// A real theme: the diff tint reads the theme's colors.
 		const r = editResult({ content: [], details: { diff } }, { expanded: false, isPartial: false }, realTheme(), ctx());
-		expect(render(r, 20).map((l) => stripTerminalSequences(l).trimEnd())).toEqual([" │  3 c", " │ -4 d", " │ +4 e", " │  5 f", " └ Done (+1 -1)"]);
+		expect(render(r, 20).map((l) => stripTerminalSequences(l).trimEnd())).toEqual([" │  3 c", " │ -4 d", " │ +4 e", " │  5 f", " └ (+1 -1)"]);
 	});
 
 	it("summarizes the call on one line", () => {
@@ -125,18 +137,21 @@ describe("tool rows", () => {
 
 	it("reports the outcome and the size of what came back", () => {
 		const result = renderResult({ content: [{ type: "text", text: "a\nb\nc\n" }], details: undefined }, { expanded: false, isPartial: false }, T, ctx({ durationMs: 1234 }));
-		expect(render(result)).toEqual(["[borderMuted] └ [/borderMuted][dim]Done in 1.234s[/dim][dim] (3 lines)[/dim]"]);
+		expect(render(result)).toEqual(["[borderMuted] └ [/borderMuted]_[dim]1.234s (3 lines)[/dim]_"]);
+		// With neither a duration nor a size, the word stands in so the line is never empty.
+		const bare = renderResult({ content: [], details: undefined }, { expanded: false, isPartial: false }, T, ctx());
+		expect(render(bare)).toEqual(["[borderMuted] └ [/borderMuted]_[dim]done[/dim]_"]);
 	});
 
 	it("hides the output until the row is expanded, then shows all of it", () => {
 		const text = Array.from({ length: 15 }, (_, i) => `line ${i + 1}`).join("\n");
 		const result = { content: [{ type: "text", text }], details: undefined };
 		const collapsed = renderResult(result, { expanded: false, isPartial: false }, T, ctx({ durationMs: 1 }));
-		expect(render(collapsed)).toEqual(["[borderMuted] └ [/borderMuted][dim]Done in 0.001s[/dim][dim] (15 lines)[/dim]"]);
+		expect(render(collapsed)).toEqual(["[borderMuted] └ [/borderMuted]_[dim]0.001s (15 lines)[/dim]_"]);
 		const expanded = renderResult(result, { expanded: true, isPartial: false }, T, ctx({ durationMs: 1 }));
 		expect(render(expanded)).toEqual([
 			...Array.from({ length: 15 }, (_, i) => `[borderMuted] │ [/borderMuted]line ${i + 1}`),
-			"[borderMuted] └ [/borderMuted][dim]Done in 0.001s[/dim][dim] (15 lines)[/dim]",
+			"[borderMuted] └ [/borderMuted]_[dim]0.001s (15 lines)[/dim]_",
 		]);
 	});
 
@@ -144,10 +159,10 @@ describe("tool rows", () => {
 		const authorResult = vi.fn(() => ({ render: () => ["author's view"], invalidate() {} }));
 		const { renderResult: askResult } = resolve([toolRows], "ask");
 		const r = { content: [{ type: "text", text: "Q1 → A" }], details: {} };
-		expect(render(askResult(r, { expanded: false, isPartial: false }, T, ctx()))).toEqual(["[borderMuted] └ [/borderMuted][dim]Done[/dim][dim] (1 line)[/dim]"]);
+		expect(render(askResult(r, { expanded: false, isPartial: false }, T, ctx()))).toEqual(["[borderMuted] └ [/borderMuted]_[dim](1 line)[/dim]_"]);
 		expect(authorResult).not.toHaveBeenCalled();
 		const expanded = askResult(r, { expanded: true, isPartial: false }, T, ctx());
-		expect(render(expanded)).toEqual(["[borderMuted] │ [/borderMuted]Q1 → A", "[borderMuted] └ [/borderMuted][dim]Done[/dim][dim] (1 line)[/dim]"]);
+		expect(render(expanded)).toEqual(["[borderMuted] │ [/borderMuted]Q1 → A", "[borderMuted] └ [/borderMuted]_[dim](1 line)[/dim]_"]);
 	});
 
 	it("draws a built-in's expanded body itself: Pi's own renderers stay unused", () => {
@@ -162,7 +177,7 @@ describe("tool rows", () => {
 		expect(render(expanded)).toEqual([
 			"[borderMuted] │ [/borderMuted]a",
 			"[borderMuted] │ [/borderMuted]b",
-			"[borderMuted] └ [/borderMuted][dim]Done[/dim][dim] (2 lines)[/dim]",
+			"[borderMuted] └ [/borderMuted]_[dim](2 lines)[/dim]_",
 		]);
 	});
 
@@ -193,7 +208,7 @@ describe("tool rows", () => {
 			"[borderMuted] │ [/borderMuted]a",
 			"[borderMuted] │ [/borderMuted]b",
 			"author's view",
-			"[borderMuted] └ [/borderMuted][dim]Done[/dim][dim] (2 lines)[/dim]",
+			"[borderMuted] └ [/borderMuted]_[dim](2 lines)[/dim]_",
 		]);
 	});
 
@@ -204,11 +219,12 @@ describe("tool rows", () => {
 		const partial = renderResult(result, { expanded: false, isPartial: true }, T, ctx());
 		renderResult(result, { expanded: false, isPartial: true }, T, ctx({ lastComponent: { render: () => [] } }));
 		const final = renderResult(result, { expanded: true, isPartial: false }, T, ctx({ lastComponent: { render: () => [] }, durationMs: 12 }));
-		expect(render(partial)).toEqual(["[borderMuted] └ [/borderMuted][dim]Pending[/dim]"]);
+		expect(render(partial)).toEqual(["[borderMuted] └ [/borderMuted]_[dim]pending[/dim]_"]);
+		expect(render(renderResult(result, { expanded: false, isPartial: true }, T, ctx({ executionStarted: true })))).toEqual(["[borderMuted] └ [/borderMuted]_[dim]running[/dim]_"]);
 		expect(render(final)).toEqual([
 			"[borderMuted] │ [/borderMuted]a",
 			"[borderMuted] │ [/borderMuted]b",
-			"[borderMuted] └ [/borderMuted][dim]Done in 0.012s[/dim][dim] (2 lines)[/dim]",
+			"[borderMuted] └ [/borderMuted]_[dim]0.012s (2 lines)[/dim]_",
 		]);
 	});
 
@@ -216,12 +232,12 @@ describe("tool rows", () => {
 		const result = { content: [{ type: "text", text: "command not found: foo\nmore" }], details: undefined };
 		// A real theme: the named-color stand-in would make `Text` measure the markers and wrap the line.
 		const collapsed = renderResult(result, { expanded: false, isPartial: false }, realTheme(), ctx({ isError: true, durationMs: 2000 }));
-		expect(render(collapsed).map(stripTerminalSequences)).toEqual([" └ Failed in 2.000s · command not found: foo"]);
+		expect(render(collapsed).map(stripTerminalSequences)).toEqual([" └ failed in 2.000s · command not found: foo"]);
 		const expanded = renderResult(result, { expanded: true, isPartial: false }, T, ctx({ isError: true, durationMs: 2000 }));
 		expect(render(expanded)).toEqual([
 			"[borderMuted] │ [/borderMuted]command not found: foo",
 			"[borderMuted] │ [/borderMuted]more",
-			"[borderMuted] └ [/borderMuted][dim]Failed in 2.000s[/dim]",
+			"[borderMuted] └ [/borderMuted]_[dim]failed in 2.000s[/dim]_",
 		]);
 	});
 
@@ -229,7 +245,7 @@ describe("tool rows", () => {
 		const result = { content: [{ type: "text", text: "fatal: cannot change to '/nonexistent-dir/with/a/long/path': No such file or directory" }], details: undefined };
 		const r = renderResult(result, { expanded: false, isPartial: false }, realTheme(), ctx({ isError: true, durationMs: 26 }));
 		expect(render(r, 60).map((l) => stripTerminalSequences(l).trimEnd())).toEqual([
-			" └ Failed in 0.026s · fatal: cannot change to",
+			" └ failed in 0.026s · fatal: cannot change to",
 			"   '/nonexistent-dir/with/a/long/path': No such file or",
 			"   directory",
 		]);
@@ -252,7 +268,7 @@ describe("tool rows", () => {
 		expect(lines[0]).toMatch(/^<fg 154> │ <fg 117> {2}10 keep$/);
 		expect(lines[1]).toMatch(/^<fg 154> │ <bg 249><fg 201>- 11 old +$/);
 		expect(lines[2]).toMatch(/^<fg 154> │ <bg 224><fg 74>\+ 11 new +$/);
-		expect(lines[4]).toMatch(/^<fg 154> └ <fg 154>Done in 0\.005s<fg 154> \(<fg 74>\+2<fg 154> <fg 201>-1<fg 154>\)/);
+		expect(lines[4]).toMatch(/^<fg 154> └ <fg 154>0\.005s \(<fg 74>\+2<fg 154> <fg 201>-1<fg 154>\)/);
 	});
 });
 

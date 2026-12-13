@@ -3,7 +3,8 @@
 ## Purpose
 
 Show every tool call as one compact row with no background fill: what was asked
-on one line, what came back on the next. See [glossary](../glossary.md) and
+on one line, what came back on the next. A hidden thinking block reads as one
+line of the same shape. See [glossary](../glossary.md) and
 [command summaries](command-summaries.md).
 
 ## Global Constraints
@@ -13,9 +14,15 @@ on one line, what came back on the next. See [glossary](../glossary.md) and
 - Columns: the dot, the rail, and the foot connector sit on column 1, one space
   in.
 - Glyphs: dot `⦁`, rail `│`, foot connector `└`, list cursor `❯ `.
+- Wording is lowercase: `done`, `failed`, `running`, `pending`, and the thinking
+  label `⦁ thinking...`. A success carries no word of its own; the dot says it.
+- Thinking label: a row's dot, plain, then `thinking...` in bold, both upright
+  in `thinkingText`. Pi draws one label for every hidden block, so it has no
+  state and no duration.
 - Roles: tool name `toolTitle` bold; detail and body `toolOutput`; dot `dim`,
   pulsing `borderMuted` → `dim` → `muted`, then `success` or `error`; rail and
-  connector `borderMuted`; status text `dim`; failure reason `error`.
+  connector `borderMuted`; status text `dim`, italic, the edit counts in their
+  diff colors, italic too; failure reason `error`, upright.
 - Dot pulse: 14 frames, one frame every 80 ms, strength
   `(cos(2π·frame/14) + 1) / 2`; below 0.35 `borderMuted`, below 0.7 `dim`, else
   `muted`.
@@ -139,30 +146,33 @@ The row SHALL end with one status line, body or no body.
 #### Running
 
 - **WHEN** the tool is executing
-- **THEN** the status reads `Running` in `dim`
+- **THEN** the status reads `running` in `dim`, italic
 - **WHEN** the call has not started
-- **THEN** it reads `Pending`
+- **THEN** it reads `pending`
 
 #### Done
 
-- **WHEN** the call finished successfully
-- **THEN** the status reads `Done in <duration>` in `dim`
-- **AND** when the result has a size, ` (<n> line|lines)` follows
-- **AND** for `edit`, ` (+<added> -<removed>)` follows instead, with the added
-  count in `toolDiffAdded` and the removed count in `toolDiffRemoved`
+- **WHEN** the call finished successfully and Pi reports a duration
+- **THEN** the status reads `<duration>` in `dim`, italic, with no word before
+  it
+- **AND** when the result has a size, ` (<n> line|lines)` follows, italic too
+- **AND** for `edit`, ` (+<added> -<removed>)` follows instead, italic, with the
+  added count in `toolDiffAdded` and the removed count in `toolDiffRemoved`
 
 #### Failed
 
 - **WHEN** the call finished with an error and its output is not shown
-- **THEN** the status reads `Failed in <duration> · <first line of output>`, the
-  reason in `error`
+- **THEN** the status reads `failed in <duration> · <first line of output>`, the
+  status in `dim`, italic, and the reason in `error`, upright
 - **WHEN** the output is shown
-- **THEN** the reason is omitted and the status reads `Failed in <duration>`
+- **THEN** the reason is omitted and the status reads `failed in <duration>`
 
 #### No duration
 
 - **WHEN** Pi reports no duration for the call
-- **THEN** ` in <duration>` is omitted
+- **THEN** the duration is omitted and `failed` or the size stands alone
+- **AND** when a successful result has no size either, the status reads `done`,
+  so the line is never empty
 
 ### The body is hidden until expanded
 
@@ -262,3 +272,32 @@ expanded.
 - **WHEN** the row is expanded
 - **THEN** the author's result renderer draws the body, with its own padding,
   under the row's call line
+
+### A hidden thinking block reads like a row
+
+The tool rows extension SHALL replace the label Pi draws for a hidden thinking
+block with one line of the shape of a call line.
+
+#### Set on session start
+
+- **WHEN** a session starts
+- **THEN** the label is set to ` ⦁ thinking...` through
+  `ctx.ui.setHiddenThinkingLabel`, painted with the theme of that moment
+- **AND** it is set again at the start of every later session, because Pi
+  restores its own label when a session ends
+
+#### Hidden thinking
+
+- **WHEN** an assistant message holds a thinking block that is hidden
+- **THEN** the label is drawn with its dot on column 1, under the dots of the
+  rows
+- **AND** the dot is plain and `thinking...` is bold, both upright in
+  `thinkingText`
+- **AND** the label does not change while the block is thought or once it ends:
+  no pulse, no success color, no duration
+
+#### Shown thinking
+
+- **WHEN** the thinking block is shown
+- **THEN** Pi draws the thinking text itself, and the extension changes nothing
+  about it

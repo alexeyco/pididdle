@@ -61,6 +61,11 @@ classes or reach into its components.
 - **THEN** it is done through `pi.registerToolRenderer`, which resolves
   renderers for every tool, including ones not yet registered
 
+#### Hidden thinking label
+
+- **WHEN** the label Pi draws for a hidden thinking block is replaced
+- **THEN** it is set through `ctx.ui.setHiddenThinkingLabel` on `session_start`
+
 #### No configuration file
 
 - **WHEN** pididdle is installed

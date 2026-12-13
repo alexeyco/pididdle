@@ -1,7 +1,9 @@
 /**
- * One compact row per tool call: `⦁ bash Run tests`, then `└ Done in 1.2s (3 lines)`.
+ * One compact row per tool call: `⦁ bash Run tests`, then `└ 1.2s (3 lines)`.
  * The output stays hidden until the row is expanded with the expand key. An edit is the
  * exception: its diff is the result, so it shows up front with one line of context.
+ *
+ * A hidden thinking block gets a line of the same shape, `⦁ thinking...`, in place of Pi's own label.
  *
  * The built-in tools get the row's own body. Any other tool, such as one from another extension
  * or an MCP server, keeps the renderers its author wrote and gets the row wrapped around them:
@@ -34,6 +36,19 @@ const FOOT = " └ ";
 
 export default function (pi: ExtensionAPI) {
 	pi.registerToolRenderer((name, next) => renderers(name, next()));
+	// Pi resets the label when a session ends, so it is set again each time one starts, like the footer.
+	pi.on("session_start", (_event, ctx) => ctx.ui.setHiddenThinkingLabel(thinkingLabel(ctx.ui.theme)));
+}
+
+/**
+ * What Pi draws for a hidden thinking block: a row's dot on column 1, then the state, lowercase like the status
+ * words. Pi paints the label italic as one run and offers no switch, and its chalk reopens the italic after an
+ * italic-off code, but not after a reset. So the label opens with a reset and paints itself in `thinkingText`:
+ * the dot plain, the word bold.
+ */
+function thinkingLabel(theme: Theme): string {
+	const paint = (text: string) => theme.fg("thinkingText", text);
+	return `\x1b[0m${paint(" ⦁ ")}${paint("\x1b[1mthinking...")}`;
 }
 
 /**
@@ -152,23 +167,26 @@ function trimContext(lines: string[], n: number): string[] {
 	return lines.filter((_, i) => keep[i]);
 }
 
-// The status line: `└ Done in 1.234s (3 lines)`, `Failed in 2s · <reason>`, or `Running`.
+// The status line: `└ 1.234s (3 lines)`, `└ failed in 2s · <reason>`, `└ running`, or `└ done` with neither a duration nor a size.
 function foot(name: string, result: Result, output: string, showsOutput: boolean, theme: Theme, ctx: RenderContext, partial: boolean): Component {
 	const chrome = (s: string) => theme.fg("borderMuted", s);
-	const meta = (s: string) => theme.fg("dim", s);
-	const elapsed = ctx.durationMs !== undefined ? ` in ${duration(ctx.durationMs)}` : "";
+	// The status text is italic; the connector and a failure's reason, which quotes the tool, stay upright.
+	const meta = (s: string) => theme.italic(theme.fg("dim", s));
+	const elapsed = ctx.durationMs === undefined ? undefined : duration(ctx.durationMs);
 	let line: string;
-	if (partial) line = meta(ctx.executionStarted ? "Running" : "Pending");
+	if (partial) line = meta(ctx.executionStarted ? "running" : "pending");
 	else if (ctx.isError) {
 		const reason = !showsOutput && output ? `${chrome(" · ")}${theme.fg("error", output.split("\n")[0]!)}` : "";
-		line = `${meta(`Failed${elapsed}`)}${reason}`;
+		line = meta(elapsed ? `failed in ${elapsed}` : "failed") + reason;
 	} else {
-		line = meta(`Done${elapsed}`);
 		const changes = name === "edit" ? editCount(result) : undefined;
-		if (changes) line += `${meta(" (")}${theme.fg("toolDiffAdded", `+${changes.added}`)}${meta(" ")}${theme.fg("toolDiffRemoved", `-${changes.removed}`)}${meta(")")}`;
-		else {
-			const count = lineCount(result, output);
-			if (count) line += meta(` (${count})`);
+		const count = changes ? undefined : lineCount(result, output);
+		if (changes) {
+			line = `${meta(`${elapsed ? `${elapsed} (` : "("}`)}${theme.italic(theme.fg("toolDiffAdded", `+${changes.added}`))}${meta(" ")}${theme.italic(theme.fg("toolDiffRemoved", `-${changes.removed}`))}${meta(")")}`;
+		} else {
+			// Success carries no word of its own: the dot says it. `done` stands in when there is nothing else to show.
+			const text = [elapsed, count && `(${count})`].filter(Boolean).join(" ");
+			line = meta(text || "done");
 		}
 	}
 	// A long status wraps under its own text, not under the connector: the connector on the first row,
