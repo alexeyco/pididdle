@@ -9,7 +9,7 @@
 
 import { Type } from "typebox";
 import type { ExtensionAPI, ExtensionToolContext } from "@earendil-works/pi-coding-agent";
-import { Input, truncateToWidth } from "@earendil-works/pi-tui";
+import { Input, truncateToWidth, wrapTextWithAnsi } from "@earendil-works/pi-tui";
 
 type Question = { question: string; options?: string[]; multi?: boolean };
 
@@ -51,6 +51,7 @@ async function ask(ctx: ExtensionToolContext, questions: Question[]): Promise<st
 		let index = 0;
 		let editing = false;
 		let cached: string[] | undefined;
+		let cachedWidth: number;
 
 		const input = new Input({ placeholder: "Type your answer" });
 		input.onSubmit = (value) => {
@@ -95,10 +96,13 @@ async function ask(ctx: ExtensionToolContext, questions: Question[]): Promise<st
 				if (editing) input.focused = value;
 			},
 			render(width: number) {
-				if (cached) return cached;
+				if (cached && cachedWidth === width) return cached;
+				// Re-render on resize: pi only requests a render, it does not invalidate.
 				const q = questions[current]!;
 				const list = choices[current]!;
-				const lines = [theme.fg("text", q.question), ""];
+				// Horizontal lines above and below, like the input line's borders.
+				const rule = theme.fg("borderMuted", "─".repeat(width));
+				const lines = [rule, ...wrapTextWithAnsi(theme.fg("text", q.question), width), ""];
 				// A window of WINDOW options around the cursor; pi clips a taller component at the bottom.
 				const first = Math.max(0, Math.min(index - Math.floor(WINDOW / 2), list.length - WINDOW));
 				if (first > 0) lines.push(theme.fg("dim", "  …"));
@@ -114,7 +118,8 @@ async function ask(ctx: ExtensionToolContext, questions: Question[]): Promise<st
 					lines.push(truncateToWidth(cursor + mark + theme.fg(color, choice), width));
 				});
 				if (first + WINDOW < list.length) lines.push(theme.fg("dim", "  …"));
-				lines.push(""); // keeps the list off the line below
+				lines.push(rule);
+				cachedWidth = width;
 				return (cached = lines);
 			},
 			handleInput(data: string) {

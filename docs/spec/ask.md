@@ -44,7 +44,9 @@ key legend.
 #### Layout
 
 - **WHEN** a question is shown
-- **THEN** the question is alone on the first line in `text`
+- **THEN** a horizontal rule in `borderMuted` spans the full width above and
+  below the question and its options
+- **AND** the question follows the top rule in `text`, wrapped to the width
 - **AND** the options follow, one per line, the cursor line starting with `❯ `
   in `customMessageLabel` and the others with two spaces
 - **AND** the current option is in `text` and the others in `muted`
@@ -64,6 +66,11 @@ key legend.
 
 - **WHEN** a question has no `options`
 - **THEN** `Other` is the only option, and choosing it opens the text input
+
+#### Resize
+
+- **WHEN** the terminal is resized while a question is shown
+- **THEN** the question re-wraps to the new width, with no key pressed
 
 ### Moving and picking
 
