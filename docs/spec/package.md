@@ -65,6 +65,8 @@ classes or reach into its components.
 
 - **WHEN** the label Pi draws for a hidden thinking block is replaced
 - **THEN** it is set through `ctx.ui.setHiddenThinkingLabel` on `session_start`
+- **AND** on `agent_start` with the working dot and on `agent_end` with the
+  settled one
 
 #### No configuration file
 

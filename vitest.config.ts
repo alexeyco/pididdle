@@ -13,6 +13,8 @@ export default defineConfig({
     environment: "node",
     env: {
       HOME: testHome,
+      // The rows are tested with the plain dots; a Nerd Font on the developer's machine must not pick the others.
+      PIDIDDLE_DOTS: "plain",
     },
     include: ["__tests__/**/*.test.ts"],
     coverage: {

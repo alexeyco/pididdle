@@ -25,7 +25,9 @@ Terms used across the pididdle documentation.
   or a command summary.
 - **Diff tint** — the background of a changed diff line: the line's diff color
   mixed into the page.
-- **Dot** — the `⦁` at the start of a row that shows the call's state.
+- **Dot** — the `⦁` at the start of a row that shows the call's state. With a
+  Nerd Font it is `○` while the call waits, `○` → `◉` → `●` while it runs, and
+  `●` once it ends.
 - **Expand key** — the key Pi binds to expanding a tool row, `ctrl+o` by
   default.
 - **Footer** — the line under the editor: the model, the thinking level, and the
@@ -43,4 +45,5 @@ Terms used across the pididdle documentation.
 - **Theme** — a Pi theme JSON file; pididdle ships ten, five accents as light
   and dark pairs.
 - **Thinking label** — the line Pi draws for a hidden thinking block,
-  `⦁ thinking...`, the word in bold, in the shape of a call line.
+  `⦁ thinking...`, the word in bold, in the shape of a call line; its dot tells
+  whether the agent is working.

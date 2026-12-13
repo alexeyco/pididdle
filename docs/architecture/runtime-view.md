@@ -72,7 +72,11 @@ sequenceDiagram
   footer ->> pi: ctx.ui.setFooter
   footer ->> pi: pi.on for each event in RENDER_ON, footerData.onBranchChange
   pi ->> rows: session_start
-  rows ->> pi: ctx.ui.setHiddenThinkingLabel(" ⦁ thinking...")
+  rows ->> pi: ctx.ui.setHiddenThinkingLabel(" ● thinking...")
+  pi ->> rows: agent_start
+  rows ->> pi: ctx.ui.setHiddenThinkingLabel(" ◉ thinking...")
+  pi ->> rows: agent_end
+  rows ->> pi: ctx.ui.setHiddenThinkingLabel(" ● thinking...")
   loop every render
     footer ->> pi: ctx.model.id, ctx.thinkingLevel, ctx.getContextUsage().percent
     footer -->> pi: model, level, and the context bar at barWidth
