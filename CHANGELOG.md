@@ -8,6 +8,15 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.1.7] - 2026-12-13
+
+### Fixed
+
+- Pressing `Enter` on `Other` in an `ask` question opened the text input and
+  moved on at once: with one question the call returned `(no answer)`, and with
+  several the next question came up with the input closed. It now opens the
+  input on the same question and waits for the text.
+
 ## [0.1.6] - 2026-12-13
 
 ### Changed

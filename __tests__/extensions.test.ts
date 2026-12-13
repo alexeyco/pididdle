@@ -1,5 +1,5 @@
 import { Theme } from "@earendil-works/pi-coding-agent";
-import { stripTerminalSequences } from "@earendil-works/pi-tui";
+import { getKeybindings, stripTerminalSequences } from "@earendil-works/pi-tui";
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import ask from "../extensions/ask.ts";
@@ -269,6 +269,53 @@ describe("tool rows", () => {
 		expect(lines[1]).toMatch(/^<fg 154> │ <bg 249><fg 201>- 11 old +$/);
 		expect(lines[2]).toMatch(/^<fg 154> │ <bg 224><fg 74>\+ 11 new +$/);
 		expect(lines[4]).toMatch(/^<fg 154> └ <fg 154>0\.005s \(<fg 74>\+2<fg 154> <fg 201>-1<fg 154>\)/);
+	});
+});
+
+describe("ask", () => {
+	const down = "\x1b[B";
+	const enter = "\r";
+	const escape = "\x1b";
+	const rule = `[borderMuted]${"─".repeat(80)}[/borderMuted]`;
+	/** The ask component as Pi mounts it, with `done` recording what it returns; the call stays open. */
+	const mount = (questions: unknown[]) => {
+		let tool: any;
+		ask({ registerTool: (t: any) => (tool = t) } as any);
+		const done = vi.fn();
+		let component: any;
+		const ctx = { mode: "tui", ui: { custom: (factory: any) => (component = factory({ requestRender() {} }, T, getKeybindings(), done), new Promise(() => {})) } };
+		void tool.execute("1", { questions }, undefined, undefined, ctx);
+		const press = (...keys: string[]) => {
+			for (const key of keys) component.handleInput(key);
+		};
+		return { component, done, press, screen: () => [...component.render(80)].map((l) => stripTerminalSequences(l).trimEnd()) };
+	};
+
+	it("Enter on Other opens the input on the same question instead of moving on", () => {
+		// Enter on Other used to advance() as well: with one question the call returned "(no answer)" at
+		// once, and with several the next question came up with the input closed.
+		const one = mount([{ question: "Q?", options: ["a", "b"] }]);
+		one.press(down, down, enter);
+		expect(one.done).not.toHaveBeenCalled();
+		expect(one.component.focused).toBe(true);
+		one.press("h", "i");
+		expect(one.screen()).toEqual([rule, "[text]Q?[/text]", "", "  [muted]a[/muted]", "  [muted]b[/muted]", "  [dim]❯ [/dim]hi", rule]);
+		one.press(enter);
+		expect(one.done).toHaveBeenCalledWith(["hi"]);
+
+		const two = mount([{ question: "Q1?", options: ["a"] }, { question: "Q2?", options: ["x"] }]);
+		two.press(down, enter);
+		expect(two.done).not.toHaveBeenCalled();
+		expect(two.component.focused).toBe(true);
+		expect(two.screen()[1]).toBe("[text]Q1?[/text]");
+	});
+
+	it("Esc in the input closes it with the cursor back on Other, and the call goes on", () => {
+		const { press, screen, done, component } = mount([{ question: "Q?", options: ["a"] }]);
+		press(down, enter, "h", "i", escape);
+		expect(component.focused).toBe(false);
+		expect(done).not.toHaveBeenCalled();
+		expect(screen()).toEqual([rule, "[text]Q?[/text]", "", "  [muted]a[/muted]", "[customMessageLabel]❯ [/customMessageLabel][text]Other[/text]", rule]);
 	});
 });
 

@@ -165,8 +165,10 @@ async function ask(ctx: ExtensionToolContext, questions: Question[]): Promise<st
 						editing = true;
 						input.setValue(typed[current] ?? "");
 						input.focused = true;
-					} else picked[current]!.add(index);
-					advance();
+					} else {
+						picked[current]!.add(index);
+						advance();
+					}
 				} else if (keybindings.matches(data, "tui.select.cancel")) {
 					done(undefined);
 					return;

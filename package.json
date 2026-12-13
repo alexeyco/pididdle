@@ -1,6 +1,6 @@
 {
   "name": "pididdle",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "A harness on top of the Pi coding agent with a minimal UX: compact tool rows, an ask tool, a context footer, and accent themes",
   "type": "module",
   "license": "MIT",
