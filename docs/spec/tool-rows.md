@@ -13,12 +13,18 @@ line of the same shape. See [glossary](../glossary.md) and
   background. The row applies the `outputPad` setting itself.
 - Columns: the dot, the rail, and the foot connector sit on column 1, one space
   in.
-- Glyphs: dot `⦁`, rail `│`, foot connector `└`, list cursor `❯ `.
+- Glyphs: dot `⦁`, or `○`, `◉`, `●` from a Nerd Font; rail `│`, foot connector
+  `└`, list cursor `❯ `. Where a scenario says `⦁`, the dot is the one of the
+  set below.
+- Dot glyphs: `PIDIDDLE_DOTS=plain` draws `⦁` for every dot;
+  `PIDIDDLE_DOTS=nerd` draws `○` while a call waits, `○` → `◉` → `●` across the
+  pulse steps, and `●` once it ends. With neither, a font named like a Nerd Font
+  among the installed fonts chooses `nerd`, and no such font chooses `plain`.
 - Wording is lowercase: `done`, `failed`, `running`, `pending`, and the thinking
   label `⦁ thinking...`. A success carries no word of its own; the dot says it.
 - Thinking label: a row's dot, plain, then `thinking...` in bold, both upright
-  in `thinkingText`. Pi draws one label for every hidden block, so it has no
-  state and no duration.
+  in `thinkingText`. Pi draws one label for every hidden block, so it tells
+  whether the agent is working, never which block is, and has no duration.
 - Roles: tool name `toolTitle` bold; detail and body `toolOutput`; dot `dim`,
   pulsing `borderMuted` → `dim` → `muted`, then `success` or `error`; rail and
   connector `borderMuted`; status text `dim`, italic, the edit counts in their
@@ -118,21 +124,23 @@ The dot SHALL show the state of the call.
 #### Not started
 
 - **WHEN** the call has not started executing
-- **THEN** the dot is `⦁` in `dim`
+- **THEN** the dot is the waiting dot in `dim`: `⦁`, or `○` with Nerd Font dots
 
 #### Running
 
 - **WHEN** the tool is executing
 - **THEN** the dot pulses through `borderMuted`, `dim`, and `muted` in a cosine
   wave over the frame period
+- **AND** with Nerd Font dots the glyph steps `○`, `◉`, `●` with the color
 - **AND** the row redraws every tick while the tool runs
 
 #### Done and failed
 
 - **WHEN** the call finished successfully
-- **THEN** the dot is `⦁` in `success`
+- **THEN** the dot is the settled dot in `success`: `⦁`, or `●` with Nerd Font
+  dots
 - **WHEN** the call finished with an error
-- **THEN** the dot is `⦁` in `error`
+- **THEN** the dot is the settled dot in `error`
 
 ### The status line
 
@@ -281,10 +289,19 @@ block with one line of the shape of a call line.
 #### Set on session start
 
 - **WHEN** a session starts
-- **THEN** the label is set to ` ⦁ thinking...` through
-  `ctx.ui.setHiddenThinkingLabel`, painted with the theme of that moment
+- **THEN** the label is set to ` ⦁ thinking...`, with the settled dot of the
+  row's set, through `ctx.ui.setHiddenThinkingLabel`, painted with the theme of
+  that moment
 - **AND** it is set again at the start of every later session, because Pi
   restores its own label when a session ends
+
+#### While the agent works
+
+- **WHEN** the agent starts, on `agent_start`
+- **THEN** the label is set with the working dot of the row's set: `◉`, or `⦁`
+  with plain dots
+- **WHEN** the agent ends, on `agent_end`
+- **THEN** the label is set with the settled dot again
 
 #### Hidden thinking
 
@@ -293,8 +310,9 @@ block with one line of the shape of a call line.
   rows
 - **AND** the dot is plain and `thinking...` is bold, both upright in
   `thinkingText`
-- **AND** the label does not change while the block is thought or once it ends:
-  no pulse, no success color, no duration
+- **AND** the label carries no pulse, no success color, and no duration; every
+  hidden block shows the same dot, finished or not, because one label serves
+  them all
 
 #### Shown thinking
 

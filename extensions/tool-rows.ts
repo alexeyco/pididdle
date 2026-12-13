@@ -3,7 +3,8 @@
  * The output stays hidden until the row is expanded with the expand key. An edit is the
  * exception: its diff is the result, so it shows up front with one line of context.
  *
- * A hidden thinking block gets a line of the same shape, `⦁ thinking...`, in place of Pi's own label.
+ * A hidden thinking block gets a line of the same shape, `⦁ thinking...`, in place of Pi's own label, with a
+ * dot that tells whether the agent is working.
  *
  * The built-in tools get the row's own body. Any other tool, such as one from another extension
  * or an MCP server, keeps the renderers its author wrote and gets the row wrapped around them:
@@ -13,6 +14,7 @@
 import type { ExtensionAPI, Theme, ToolDefinition, ToolRenderers } from "@earendil-works/pi-coding-agent";
 import { backgroundAnsi, Container, type Component, mixColors, rgbColor, Text, visibleWidth, wrapTextWithAnsi } from "@earendil-works/pi-tui";
 import { summarizeShell } from "../lib/command-summary.ts";
+import { resolveDots } from "../lib/glyphs.ts";
 
 type AnyTool = ToolDefinition<any, any, any>;
 /** The context Pi hands to `renderCall` and `renderResult`; not exported by name, so taken from the definition. */
@@ -33,22 +35,27 @@ const FRAMES = 14;
 const TICK_MS = 80;
 const RAIL = " │ ";
 const FOOT = " └ ";
+/** Resolved once at load: the terminal's font does not change while Pi runs. */
+const DOTS = resolveDots(process.env);
 
 export default function (pi: ExtensionAPI) {
 	pi.registerToolRenderer((name, next) => renderers(name, next()));
 	// Pi resets the label when a session ends, so it is set again each time one starts, like the footer.
 	pi.on("session_start", (_event, ctx) => ctx.ui.setHiddenThinkingLabel(thinkingLabel(ctx.ui.theme)));
+	// One label serves every hidden block, so it tells whether the agent is working, never which block is.
+	pi.on("agent_start", (_event, ctx) => ctx.ui.setHiddenThinkingLabel(thinkingLabel(ctx.ui.theme, DOTS.working)));
+	pi.on("agent_end", (_event, ctx) => ctx.ui.setHiddenThinkingLabel(thinkingLabel(ctx.ui.theme)));
 }
 
 /**
  * What Pi draws for a hidden thinking block: a row's dot on column 1, then the state, lowercase like the status
  * words. Pi paints the label italic as one run and offers no switch, and its chalk reopens the italic after an
  * italic-off code, but not after a reset. So the label opens with a reset and paints itself in `thinkingText`:
- * the dot plain, the word bold.
+ * the dot plain, the word bold. The dot is the working one while the agent runs and the settled one otherwise.
  */
-function thinkingLabel(theme: Theme): string {
+function thinkingLabel(theme: Theme, dot: string = DOTS.done): string {
 	const paint = (text: string) => theme.fg("thinkingText", text);
-	return `\x1b[0m${paint(" ⦁ ")}${paint("\x1b[1mthinking...")}`;
+	return `\x1b[0m${paint(` ${dot} `)}${paint("\x1b[1mthinking...")}`;
 }
 
 /**
@@ -214,16 +221,17 @@ function editCount(result: Result): { added: number; removed: number } | undefin
 
 // The dot: pulsing while the tool runs, then success or error.
 function dot(theme: Theme, ctx: RenderContext): string {
-	if (!ctx.executionStarted) return theme.fg("dim", "⦁");
+	if (!ctx.executionStarted) return theme.fg("dim", DOTS.pending);
 	if (!ctx.isPartial) {
 		if (ctx.state.timer) clearInterval(ctx.state.timer);
 		ctx.state.timer = undefined;
-		return theme.fg(ctx.isError ? "error" : "success", "⦁");
+		return theme.fg(ctx.isError ? "error" : "success", DOTS.done);
 	}
 	ctx.state.timer ??= setInterval(() => ctx.invalidate(), TICK_MS);
 	const frame = Math.floor(Date.now() / TICK_MS) % FRAMES;
 	const strength = (Math.cos((frame / FRAMES) * Math.PI * 2) + 1) / 2;
-	return theme.fg(strength < 0.35 ? "borderMuted" : strength < 0.7 ? "dim" : "muted", "⦁");
+	const step = strength < 0.35 ? 0 : strength < 0.7 ? 1 : 2;
+	return theme.fg((["borderMuted", "dim", "muted"] as const)[step]!, DOTS.pulse[step]!);
 }
 
 function duration(ms: number): string {

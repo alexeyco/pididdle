@@ -49,11 +49,27 @@ describe("extensions register what Pi needs", () => {
 		// Pi resets the label when a session ends, so each new session must set it again.
 		const handlers: Record<string, Function> = {};
 		toolRows({ registerToolRenderer: vi.fn(), on: (name: string, h: Function) => (handlers[name] = h) } as any);
-		expect(Object.keys(handlers)).toEqual(["session_start"]);
+		expect(Object.keys(handlers)).toEqual(["session_start", "agent_start", "agent_end"]);
 		const setHiddenThinkingLabel = vi.fn();
 		handlers.session_start!({}, { ui: { setHiddenThinkingLabel, theme: T } });
 		// Pi paints the label italic as one run; the label resets that and paints itself in the theme's `thinkingText`.
 		expect(setHiddenThinkingLabel).toHaveBeenCalledWith("\x1b[0m[thinkingText] ⦁ [/thinkingText][thinkingText]\x1b[1mthinking...[/thinkingText]");
+	});
+
+	it("the thinking label shows the working dot while the agent runs and the settled one once it ends", async () => {
+		// One label serves every hidden block, so it follows the agent, not a block. Loaded again with Nerd Font dots.
+		vi.resetModules();
+		vi.stubEnv("PIDIDDLE_DOTS", "nerd");
+		const { default: toolRowsNerd } = await import("../extensions/tool-rows.ts");
+		vi.unstubAllEnvs();
+		const handlers: Record<string, Function> = {};
+		toolRowsNerd({ registerToolRenderer: vi.fn(), on: (name: string, h: Function) => (handlers[name] = h) } as any);
+		const setHiddenThinkingLabel = vi.fn();
+		const ctx = { ui: { setHiddenThinkingLabel, theme: T } };
+		handlers.agent_start!({}, ctx);
+		expect(setHiddenThinkingLabel).toHaveBeenLastCalledWith("\x1b[0m[thinkingText] \uf192 [/thinkingText][thinkingText]\x1b[1mthinking...[/thinkingText]");
+		handlers.agent_end!({}, ctx);
+		expect(setHiddenThinkingLabel).toHaveBeenLastCalledWith("\x1b[0m[thinkingText] \uf111 [/thinkingText][thinkingText]\x1b[1mthinking...[/thinkingText]");
 	});
 
 	it("footer sets the footer once the session starts", () => {

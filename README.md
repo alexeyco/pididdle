@@ -48,7 +48,10 @@ which one is installed; `pi remove <source>` removes it.
   the command does (`npm test` → `Run tests`); the status line gives the
   duration and the size of the result, in italic. Output stays hidden until the
   row is expanded; an edit shows its diff up front. A hidden thinking block
-  reads as a `⦁ thinking...` line of the same shape.
+  reads as a `⦁ thinking...` line of the same shape, its dot telling whether the
+  agent is still working. With a Nerd Font installed the dot pulses in shape as
+  well as color (`○` → `◉` → `●`); set `PIDIDDLE_DOTS=plain` or `=nerd` to force
+  one set.
 - **`ask` tool** — questions as a list to pick from, one at a time. `↑`/`↓`
   move, `enter` answers, `←` goes back, `space` marks several, `esc` cancels;
   _Other_ opens a text input.

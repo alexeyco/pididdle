@@ -8,6 +8,16 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-13
+
+### Added
+
+- With a Nerd Font among the installed fonts, the status dot pulses in shape as
+  well as color: `○` while a call waits, `○` → `◉` → `●` while it runs, `●` once
+  it ends. The `thinking...` label shows `◉` while the agent works and `●` once
+  it ends. `PIDIDDLE_DOTS=nerd` or `plain` forces either set; without a Nerd
+  Font every dot stays `⦁`.
+
 ## [0.1.7] - 2026-12-13
 
 ### Fixed
