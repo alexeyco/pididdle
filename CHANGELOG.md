@@ -8,6 +8,8 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.1.6] - 2026-12-13
+
 ### Changed
 
 - The status line of a tool row no longer starts with `Done`: it reads the
