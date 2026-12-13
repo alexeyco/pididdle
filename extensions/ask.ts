@@ -53,13 +53,18 @@ async function ask(ctx: ExtensionToolContext, questions: Question[]): Promise<st
 		let cached: string[] | undefined;
 		let cachedWidth: number;
 
-		const input = new Input({ placeholder: "Type your answer" });
+		const input = new Input({ placeholder: "Type your answer", prompt: theme.fg("dim", "❯ ") });
 		input.onSubmit = (value) => {
 			typed[current] = value;
 			editing = false;
 			advance();
 		};
 		input.onEscape = () => {
+			// A question without options has no list to fall back to; esc cancels the call.
+			if (choices[current]!.length === 1) {
+				done(undefined);
+				return;
+			}
 			editing = false;
 			invalidate();
 			tui.requestRender();
@@ -69,12 +74,20 @@ async function ask(ctx: ExtensionToolContext, questions: Question[]): Promise<st
 			cached = undefined;
 			input.invalidate();
 		};
+		// A question without options skips the list and answers in the input right away.
+		const enterEditing = () => {
+			editing = true;
+			input.setValue(typed[current] ?? "");
+			input.focused = true;
+		};
 		// Where the cursor was left on each question, so going back returns to that spot.
 		const visited = questions.map(() => 0);
 		const show = (i: number) => {
 			visited[current] = index;
 			current = i;
 			index = visited[i] ?? 0;
+			if (choices[i]!.length === 1) enterEditing();
+			else editing = false;
 			invalidate();
 			tui.requestRender();
 		};
@@ -87,6 +100,7 @@ async function ask(ctx: ExtensionToolContext, questions: Question[]): Promise<st
 			editing = false;
 			show(current - 1);
 		};
+		if (choices[0]!.length === 1) enterEditing();
 
 		return {
 			get focused() {
@@ -103,6 +117,13 @@ async function ask(ctx: ExtensionToolContext, questions: Question[]): Promise<st
 				// Horizontal lines above and below, like the input line's borders.
 				const rule = theme.fg("borderMuted", "─".repeat(width));
 				const lines = [rule, ...wrapTextWithAnsi(theme.fg("text", q.question), width), ""];
+				if (list.length === 1) {
+					// No options: the input takes the list's place, at the full width.
+					lines.push(...input.render(width));
+					lines.push(rule);
+					cachedWidth = width;
+					return (cached = lines);
+				}
 				// A window of WINDOW options around the cursor; pi clips a taller component at the bottom.
 				const first = Math.max(0, Math.min(index - Math.floor(WINDOW / 2), list.length - WINDOW));
 				if (first > 0) lines.push(theme.fg("dim", "  …"));

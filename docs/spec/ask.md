@@ -65,7 +65,9 @@ key legend.
 #### No options
 
 - **WHEN** a question has no `options`
-- **THEN** `Other` is the only option, and choosing it opens the text input
+- **THEN** the text input opens below the question right away, focused and at
+  the full width, holding any text typed for this question before
+- **AND** the cancel key in the input cancels the whole call
 
 #### Resize
 
@@ -117,7 +119,7 @@ The user SHALL be able to type an answer instead of picking one.
 
 #### Leave the input
 
-- **WHEN** the cancel key is pressed in the input
+- **WHEN** the cancel key is pressed in the input of a question with options
 - **THEN** the input closes, the text is kept, and the cursor is back on `Other`
 
 #### Cursor keys
