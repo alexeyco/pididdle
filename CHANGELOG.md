@@ -8,6 +8,8 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-13
+
 ### Changed
 
 - The question is separated from the chat by a horizontal line above and below,
