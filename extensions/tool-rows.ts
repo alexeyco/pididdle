@@ -73,11 +73,19 @@ function renderers(name: string, author?: ToolRenderers): ToolRenderers {
 	};
 }
 
-// The call line: the status dot, the tool name, and what it was asked.
+// The call line: the status dot, the tool name, and what it was asked. A skill load is the
+// exception: a read of a skill's file is drawn as `skill <name>`, since that is what the call does.
 function call(name: string, args: Args, theme: Theme, ctx: RenderContext): Text {
-	const detail = name === "bash" ? summarizeShell(String(args.command ?? "")) : fileDetail(name, args);
-	const title = `${theme.fg("toolTitle", theme.bold(name))}${detail ? ` ${theme.fg("toolOutput", detail)}` : ""}`;
+	const path = typeof args.path === "string" ? args.path : undefined;
+	const skill = name === "read" && path ? skillName(path) : undefined;
+	const detail = skill ?? (name === "bash" ? summarizeShell(String(args.command ?? "")) : fileDetail(name, args));
+	const title = `${theme.fg("toolTitle", theme.bold(skill ? "skill" : name))}${detail ? ` ${theme.fg("toolOutput", detail)}` : ""}`;
 	return new Text(" " + dot(theme, ctx) + " " + title, ctx.outputPad, 0);
+}
+
+/** The name of the skill a path loads: the folder holding its `SKILL.md`. */
+function skillName(path: string): string | undefined {
+	return path.match(/[/\\]([^/\\]+)[/\\]SKILL\.md$/)?.[1];
 }
 
 function fileDetail(name: string, args: Args): string | undefined {
