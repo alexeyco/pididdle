@@ -98,6 +98,13 @@ what was asked.
 - **WHEN** `read`, `write`, or `edit` is called
 - **THEN** the detail is the `path` argument
 
+#### Skill reads
+
+- **WHEN** `read` is called on a `SKILL.md` file
+- **THEN** the tool name reads `skill` and the detail is the name of the folder
+  holding the file, `⦁ skill <name>`: loading a skill is what the call does
+- **AND** a `write` or `edit` on the same file keeps the tool name and the path
+
 #### Search tools
 
 - **WHEN** `grep` is called

@@ -151,6 +151,16 @@ describe("tool rows", () => {
 		expect(render(renderCall({ command: "npm test" }, T, ctx()))).toEqual([" [dim]⦁[/dim] [toolTitle]**bash**[/toolTitle] [toolOutput]Run tests[/toolOutput]"]);
 	});
 
+	it("reads a skill load as `skill <name>` and any other read as the path", () => {
+		const { renderCall: readCall } = resolve([toolRows], "read");
+		// The stand-in theme paints roles as literal markers, so the call lines render wide: 200 columns keep each on one line.
+		expect(render(readCall({ path: "/Users/a/.agents/skills/merge/SKILL.md" }, T, ctx()), 200)).toEqual([" [dim]⦁[/dim] [toolTitle]**skill**[/toolTitle] [toolOutput]merge[/toolOutput]"]);
+		// A file that is not a skill keeps the tool name, and so does an edit of a skill's file.
+		expect(render(readCall({ path: "/Users/a/notes.txt" }, T, ctx()), 200)).toEqual([" [dim]⦁[/dim] [toolTitle]**read**[/toolTitle] [toolOutput]/Users/a/notes.txt[/toolOutput]"]);
+		const { renderCall: editCall } = resolve([toolRows], "edit");
+		expect(render(editCall({ path: "/Users/a/.agents/skills/merge/SKILL.md" }, T, ctx()), 200)).toEqual([" [dim]⦁[/dim] [toolTitle]**edit**[/toolTitle] [toolOutput]/Users/a/.agents/skills/merge/SKILL.md[/toolOutput]"]);
+	});
+
 	it("reports the outcome and the size of what came back", () => {
 		const result = renderResult({ content: [{ type: "text", text: "a\nb\nc\n" }], details: undefined }, { expanded: false, isPartial: false }, T, ctx({ durationMs: 1234 }));
 		expect(render(result)).toEqual(["[borderMuted] └ [/borderMuted]_[dim]1.234s (3 lines)[/dim]_"]);

@@ -8,6 +8,13 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-14
+
+### Changed
+
+- A `read` of a skill's `SKILL.md` now reads `⦁ skill <name>`, with the name of
+  the folder holding the file, in place of `⦁ read <path>`.
+
 ## [0.2.0] - 2026-12-13
 
 ### Added
