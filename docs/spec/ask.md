@@ -11,8 +11,9 @@ time, instead of a wall of text. See [glossary](../glossary.md) and
 - The last option is always `Other`, after the options the model gave.
 - The list shows a window of 9 options centered on the cursor; hidden options
   are marked `…`.
-- Answers: one line per question, `<question> → <answer>`, joined by newlines;
-  no answer reads `(no answer)`; several picks are joined by `, ` in list order.
+- Answers: one block per question, the question on one line and the answer on
+  the next line prefixed `→ `; blocks are joined by newlines; no answer reads
+  `→ (no answer)`; several picks are joined by `, ` in list order.
 - Cancelling returns `The user cancelled the questions.`
 - Outside the TUI the tool returns `Not in interactive mode: ask in plain text.`
 
@@ -171,14 +172,17 @@ The user SHALL be able to cancel the whole call.
 
 ### The result
 
-The tool SHALL return one line per question.
+The tool SHALL return one block per question, the answer on its own line under
+the question.
 
 #### Format
 
 - **WHEN** the last question is answered
-- **THEN** the result is `<question> → <answer>` for each question, in order,
-  joined by newlines
-- **AND** a question left without an answer reads `<question> → (no answer)`
+- **THEN** the result is one block per question, in order, joined by newlines
+- **AND** each block is the question on one line and `<answer>` on the next
+  line, prefixed `→ `
+- **AND** a question left without an answer reads the question, then
+  `→ (no answer)`
 
 #### Model input
 

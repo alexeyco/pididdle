@@ -204,6 +204,8 @@ lines.
 - **WHEN** the row is expanded with Pi's expand key
 - **THEN** every line of the result text is shown between the call line and the
   status line, each behind a `│` rail in `borderMuted`
+- **AND** a line longer than the row wraps, and every wrapped row carries the
+  rail, its text lining up under the line's first row
 
 #### Result size
 

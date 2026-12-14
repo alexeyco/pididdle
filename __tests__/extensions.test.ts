@@ -181,6 +181,12 @@ describe("tool rows", () => {
 		]);
 	});
 
+	it("wraps a long body line and carries the rail on every wrapped row", () => {
+		const result = { content: [{ type: "text", text: "alpha beta gamma delta" }], details: undefined };
+		const r = renderResult(result, { expanded: true, isPartial: false }, realTheme(), ctx({ durationMs: 1 }));
+		expect(render(r, 20).map((l) => stripTerminalSequences(l).trimEnd())).toEqual([" │ alpha beta gamma", "   delta", " └ 0.001s (1 line)"]);
+	});
+
 	it("shows another extension's own view only once the row is expanded", () => {
 		const authorResult = vi.fn(() => ({ render: () => ["author's view"], invalidate() {} }));
 		const { renderResult: askResult } = resolve([toolRows], "ask");
@@ -342,6 +348,21 @@ describe("ask", () => {
 		expect(component.focused).toBe(false);
 		expect(done).not.toHaveBeenCalled();
 		expect(screen()).toEqual([rule, "[text]Q?[/text]", "", "  [muted]a[/muted]", "[customMessageLabel]❯ [/customMessageLabel][text]Other[/text]", rule]);
+	});
+
+	it("the result puts each answer on its own line under its question", async () => {
+		let tool: any;
+		ask({ registerTool: (t: any) => (tool = t) } as any);
+		const custom = (factory: any) => {
+			let done!: (r: string[] | undefined) => void;
+			const promise = new Promise<string[] | undefined>((resolve) => (done = resolve));
+			factory({ requestRender() {} }, T, getKeybindings(), done);
+			done(["a", ""]);
+			return promise;
+		};
+		const ctx = { mode: "tui", ui: { custom } };
+		const result = await tool.execute("1", { questions: [{ question: "Q1?", options: ["a"] }, { question: "Q2?" }] }, undefined, undefined, ctx);
+		expect(result.content[0].text).toBe("Q1?\n→ a\nQ2?\n→ (no answer)");
 	});
 });
 

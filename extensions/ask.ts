@@ -181,5 +181,5 @@ async function ask(ctx: ExtensionToolContext, questions: Question[]): Promise<st
 	}, { blocked: { kind: "question", message: questions.map((q) => q.question).join(" / ") } });
 
 	if (!result) return "The user cancelled the questions.";
-	return questions.map((q, i) => `${q.question} → ${result[i] || "(no answer)"}`).join("\n");
+	return questions.map((q, i) => `${q.question}\n→ ${result[i] || "(no answer)"}`).join("\n");
 }

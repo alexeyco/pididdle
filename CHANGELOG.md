@@ -8,6 +8,13 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Changed
+
+- The `ask` result puts each answer on its own line under its question, prefixed
+  `→ `, instead of continuing the question line.
+- A row body wraps its long lines: every wrapped row carries the `│` rail, so
+  the row's left edge holds instead of jutting out.
+
 ## [0.2.1] - 2026-12-14
 
 ### Changed
