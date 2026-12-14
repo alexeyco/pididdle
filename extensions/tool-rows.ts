@@ -145,7 +145,10 @@ function body(name: string, lines: string[], theme: Theme, ctx: RenderContext): 
 		render(width: number) {
 			const room = Math.max(1, width - ctx.outputPad - visibleWidth(RAIL));
 			const painted = isDiff ? lines.map((l) => colorDiff([l], theme, room)[0]!) : lines;
-			text.setText(painted.map((line) => rail + line).join("\n"));
+			// Each logical line wraps on its own, and the rail goes on every wrapped row: the row's
+			// left edge holds, like the status line's. A continuation lines up under its text.
+			const rows = painted.flatMap((line) => wrapTextWithAnsi(line, room).map((row, i) => (i === 0 ? rail : " ".repeat(visibleWidth(RAIL))) + row));
+			text.setText(rows.join("\n"));
 			return text.render(width);
 		},
 		invalidate: () => text.invalidate(),
