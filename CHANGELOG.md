@@ -8,6 +8,14 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-17
+
+### Added
+
+- The context bar's fill turns red once the context used reaches 30 % of the
+  model's context window: past that point quality starts to slide, and the bar
+  should say so.
+
 ## [0.2.4] - 2026-12-16
 
 ### Changed
