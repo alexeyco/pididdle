@@ -23,7 +23,7 @@ function filled(pct: number, n: number): number {
 	return Math.min(n, Math.max(1, ke - Math.floor(ke) >= 0.5 ? Math.ceil(ke) : Math.floor(ke)));
 }
 
-// The fill turns red at this percent of the context window: past it the model is measurably
+// The fill past this percent of the context window runs red: past it the model is measurably
 // past its sharp stretch (Lost in the Middle, NoLiMa, Context Rot), and the user should compact.
 const DEGRADES_AT = 30;
 
@@ -54,10 +54,12 @@ export default function (pi: ExtensionAPI) {
 					if (percent != null) {
 						const n = barWidth(width);
 						const k = filled(percent, n);
-						const fill = percent >= DEGRADES_AT ? "error" : "customMessageLabel";
+						// Only the cells above the threshold mark run red; the filled stretch below stays accent.
+						const red = percent >= DEGRADES_AT ? Math.max(0, k - filled(DEGRADES_AT, n)) : 0;
 						right =
 							(n ? theme.fg("dim", "context ") : "") +
-							(k ? theme.fg(fill, "━".repeat(k)) : "") +
+							(k - red ? theme.fg("customMessageLabel", "━".repeat(k - red)) : "") +
+							(red ? theme.fg("error", "━".repeat(red)) : "") +
 							(k < n ? theme.fg("borderMuted", "━".repeat(n - k)) : "") +
 							theme.fg("dim", `${n ? " " : "  "}${String(Math.round(percent)).padStart(3)}%  `);
 					}

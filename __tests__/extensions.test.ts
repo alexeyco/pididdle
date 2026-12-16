@@ -116,7 +116,7 @@ describe("extensions register what Pi needs", () => {
 		expect(resolver("mcp__x", () => undefined)).toEqual(row);
 	});
 
-	it("footer paints the fill red once the context is at 30 %", () => {
+	it("footer paints the cells past the 30 % mark red and keeps the stretch below accent", () => {
 		const handlers: Record<string, Function> = {};
 		let factory: any;
 		footer({ on: (name: string, h: Function) => (handlers[name] = h) } as any);
@@ -131,13 +131,21 @@ describe("extensions register what Pi needs", () => {
 		// The orange theme resolves `customMessageLabel` to accent #c2520a and `error` to red #c94f46.
 		const accent = "\x1b[38;2;194;82;10m";
 		const red = "\x1b[38;2;201;79;70m";
+		// The styled run that follows an escape: its cells, until the reset.
+		const cells = (line: string, escape: string) => line.slice(line.indexOf(escape) + escape.length).match(/^━*/)?.[0] ?? "";
 		let line = render(component, 80)[0]!;
 		expect(line.includes(accent), "below the threshold").toBe(true);
 		expect(line.includes(red), "below the threshold").toBe(false);
 		percent = 30;
 		line = render(component, 80)[0]!;
-		expect(line.includes(red), "at the threshold").toBe(true);
-		expect(line.includes(accent), "at the threshold").toBe(false);
+		// 16 cells: the mark lands on cell 5 and 30 % fills it, so nothing runs red yet.
+		expect(line.includes(red), "at the mark").toBe(false);
+		expect(cells(line, accent), "at the mark").toBe("━━━━━");
+		percent = 60;
+		line = render(component, 80)[0]!;
+		// 60 % fills 10 cells: 5 accent below the mark, then 5 red above it.
+		expect(cells(line, accent), "past the mark").toBe("━━━━━");
+		expect(cells(line, red), "past the mark").toBe("━━━━━");
 	});
 
 });

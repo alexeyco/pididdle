@@ -8,6 +8,13 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-17
+
+### Fixed
+
+- The bar's red zone covers only the cells past the 30 % mark: the filled
+  stretch below it keeps the accent, where 0.3.0 turned the whole fill red.
+
 ## [0.3.0] - 2026-12-17
 
 ### Added
