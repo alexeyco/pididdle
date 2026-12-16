@@ -14,8 +14,8 @@ left.
   140 and up 48.
 - Fill: below 0.5 % no cell; else the share rounded to the nearest cell, at
   least one, never more than the bar.
-- Colors: text and label `dim`, filled cells `customMessageLabel`, empty cells
-  `borderMuted`.
+- Colors: text and label `dim`, empty cells `borderMuted`; filled cells
+  `customMessageLabel`, `error` once the context used is at or past 30 %.
 
 ## Requirements
 
@@ -71,6 +71,8 @@ The bar SHALL fill from left to right with the context used.
 - **WHEN** the bar is drawn
 - **THEN** the filled cells are `━` in `customMessageLabel` and the rest are `━`
   in `borderMuted`
+- **WHEN** the context used is at or past 30 % of the context window
+- **THEN** the filled cells are `━` in `error` instead of `customMessageLabel`
 
 ### Stays current
 

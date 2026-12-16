@@ -23,6 +23,10 @@ function filled(pct: number, n: number): number {
 	return Math.min(n, Math.max(1, ke - Math.floor(ke) >= 0.5 ? Math.ceil(ke) : Math.floor(ke)));
 }
 
+// The fill turns red at this percent of the context window: past it the model is measurably
+// past its sharp stretch (Lost in the Middle, NoLiMa, Context Rot), and the user should compact.
+const DEGRADES_AT = 30;
+
 const RENDER_ON = [
 	"session_compact",
 	"model_select",
@@ -50,9 +54,10 @@ export default function (pi: ExtensionAPI) {
 					if (percent != null) {
 						const n = barWidth(width);
 						const k = filled(percent, n);
+						const fill = percent >= DEGRADES_AT ? "error" : "customMessageLabel";
 						right =
 							(n ? theme.fg("dim", "context ") : "") +
-							(k ? theme.fg("customMessageLabel", "━".repeat(k)) : "") +
+							(k ? theme.fg(fill, "━".repeat(k)) : "") +
 							(k < n ? theme.fg("borderMuted", "━".repeat(n - k)) : "") +
 							theme.fg("dim", `${n ? " " : "  "}${String(Math.round(percent)).padStart(3)}%  `);
 					}

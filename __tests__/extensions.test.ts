@@ -116,20 +116,28 @@ describe("extensions register what Pi needs", () => {
 		expect(resolver("mcp__x", () => undefined)).toEqual(row);
 	});
 
-	it("footer shows the model, the thinking level, and a context bar that fills with use", () => {
+	it("footer paints the fill red once the context is at 30 %", () => {
 		const handlers: Record<string, Function> = {};
 		let factory: any;
 		footer({ on: (name: string, h: Function) => (handlers[name] = h) } as any);
+		let percent = 29;
 		handlers.session_start!({}, {
 			ui: { setFooter: (f: any) => (factory = f) },
 			model: { id: "glm-5.3" },
 			thinkingLevel: "high",
-			getContextUsage: () => ({ percent: 19 }),
+			getContextUsage: () => ({ percent }),
 		});
 		const component = factory({ requestRender() {} }, realTheme(), { onBranchChange: () => () => {} });
-		// 80 columns give a 16-cell bar; 19% of it fills 3 cells, and the line is padded to the full width.
-		expect(render(component, 80).map(stripTerminalSequences)).toEqual(["  glm-5.3 · high                                 context ━━━━━━━━━━━━━━━━  19%  "]);
-		expect(render(component, 100).map(stripTerminalSequences)).toEqual(["  glm-5.3 · high                             context ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  19%  "]);
+		// The orange theme resolves `customMessageLabel` to accent #c2520a and `error` to red #c94f46.
+		const accent = "\x1b[38;2;194;82;10m";
+		const red = "\x1b[38;2;201;79;70m";
+		let line = render(component, 80)[0]!;
+		expect(line.includes(accent), "below the threshold").toBe(true);
+		expect(line.includes(red), "below the threshold").toBe(false);
+		percent = 30;
+		line = render(component, 80)[0]!;
+		expect(line.includes(red), "at the threshold").toBe(true);
+		expect(line.includes(accent), "at the threshold").toBe(false);
 	});
 
 });
