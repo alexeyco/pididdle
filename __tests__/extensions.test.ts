@@ -43,6 +43,12 @@ describe("extensions register what Pi needs", () => {
 		const pi = { registerTool: vi.fn() };
 		ask(pi as any);
 		expect(pi.registerTool).toHaveBeenCalledWith(expect.objectContaining({ name: "ask", execute: expect.any(Function) }));
+		// The schema carries the length limits; the descriptions tell the model the same numbers.
+		const tool = (pi.registerTool as any).mock.calls[0]![0];
+		const question = tool.parameters.properties.questions.items.properties.question;
+		const option = tool.parameters.properties.questions.items.properties.options.items;
+		expect(question.maxLength).toBe(160);
+		expect(option.maxLength).toBe(60);
 	});
 
 	it("tool rows label a hidden thinking block like a row on every session start", () => {

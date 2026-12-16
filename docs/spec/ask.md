@@ -30,6 +30,7 @@ and returns the answers as text.
 - **THEN** `questions` is an array with at least one item
 - **AND** each question has `question` (one sentence) and, when present,
   `options` (answers to pick from) and `multi` (whether several can be picked)
+- **AND** `question` holds at most 160 characters and each option at most 60
 
 #### Interactive mode only
 

@@ -8,6 +8,14 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-16
+
+### Changed
+
+- The `ask` tool caps its input: a question holds at most 160 characters and
+  each option at most 60. The limits are in the parameter descriptions; the
+  schema rejects longer text, so the model retries with a shorter one.
+
 ## [0.2.2] - 2026-12-14
 
 ### Changed

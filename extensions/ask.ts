@@ -26,8 +26,8 @@ export default function (pi: ExtensionAPI) {
 		parameters: Type.Object({
 			questions: Type.Array(
 				Type.Object({
-					question: Type.String({ description: "The question, one sentence" }),
-					options: Type.Optional(Type.Array(Type.String(), { description: "Answers to pick from" })),
+					question: Type.String({ description: "The question, one sentence (at most 160 characters)", maxLength: 160 }),
+					options: Type.Optional(Type.Array(Type.String({ maxLength: 60 }), { description: "Answers to pick from, at most 60 characters each" })),
 					multi: Type.Optional(Type.Boolean({ description: "Allow picking several options" })),
 				}),
 				{ minItems: 1 },
