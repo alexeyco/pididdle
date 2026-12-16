@@ -8,6 +8,13 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-16
+
+### Changed
+
+- Updated dev dependencies: `@earendil-works/pi-coding-agent` 1.10.0,
+  `@types/node` 26.6.12.
+
 ## [0.2.3] - 2026-12-16
 
 ### Changed
